@@ -148,7 +148,33 @@
   - Relational cascade delete between `User` and `AnalysisHistory`.
 - All 27 tests across foundation and authentication suites passing (`pytest backend/tests/test_auth.py backend/tests/test_foundation.py`).
 
-## Phase 8: Prediction API — PENDING
+## Phase 8: Prediction API ✅
+**Date:** 2026-11-26
+
+- Implemented multi-layer image upload security and verification in `backend/app/utils/image_validator.py`:
+  - 10 MB maximum payload enforcement (`ImageValidationError` -> HTTP 413).
+  - Strict magic byte signature verification (JPEG: `\xff\xd8\xff`, PNG: `\x89PNG\r\n\x1a\n`) rejecting disguised executables or text scripts.
+  - Structural integrity verification using Pillow (`verify()` and EXIF orientation safe extraction).
+- Developed analysis blueprint in `backend/app/routes/analysis.py` (`/api/analysis`):
+  - `POST /api/analysis/predict`: Accepts `multipart/form-data` image, executes multi-layer validation, saves file under collision-resistant UUID filename in `UPLOAD_FOLDER`, executes `ImageGuardClassifier` MobileNetV2 inference, generates Grad-CAM heatmap overlay, records duration, commits `AnalysisHistory` record, and returns standard envelope with official scope disclaimer.
+  - `GET /api/analysis/history`: Paginated list of user's past scans (`page`, `per_page`, `total`, `pages`).
+  - `GET /api/analysis/history/<id>`: Retrieves full forensic scan details, strictly verifying user ownership (returns 403 Forbidden for non-owners).
+  - `DELETE /api/analysis/history/<id>`: Removes database record and safely unlinks associated stored image and Grad-CAM files on disk (owner only).
+  - `GET /api/analysis/image/<filename>`: Secure authenticated image serving validating that the requesting user owns the analysis record.
+- Developed dashboard and profile blueprint in `backend/app/routes/dashboard.py` (`/api`):
+  - `GET /api/dashboard/summary`: Computes aggregate forensic statistics (`total_analyses`, `real_count`, `fake_count`, `uncertain_count`) and latest 5 scans for the user.
+  - `GET /api/profile`: Returns user information and total scan count.
+  - `PUT /api/profile`: Validates and updates username with uniqueness and schema checks.
+- Handled model unavailability:
+  - If trained model weights are missing or unreadable, `ImageGuardClassifier` raises `ModelUnavailableError`, caught by centralized error handler returning HTTP 503 Service Unavailable.
+- Developed automated tests across `backend/tests/test_analysis.py` and `backend/tests/test_dashboard.py`:
+  - Tested JPEG and PNG inference with real TensorFlow forward pass.
+  - Tested validation failures (missing file, empty filename, corrupt bytes, disguised non-image files).
+  - Tested 503 Service Unavailable error mapping on missing model file.
+  - Tested pagination, strict multi-user history isolation, and object-level permission enforcement (403 on foreign GET/DELETE/Image access).
+  - Tested dashboard metric aggregations and profile updates.
+- Full backend suite now passes 46/46 tests (`pytest backend/tests/ -v` in 18.69s).
+
 ## Phase 9: React Frontend — PENDING
 ## Phase 10: Security Pass — PENDING
 ## Phase 11: Full Testing — PENDING

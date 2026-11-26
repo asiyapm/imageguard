@@ -111,7 +111,20 @@
 - [x] Rate limiting applied to sensitive auth endpoints
 - [x] Comprehensive authentication test suite passing (21/21 auth tests, 27/27 total tests)
 
-## Phase 8: Prediction API — PENDING
+## Phase 8: Prediction API
+- [x] Multi-layer image validation (magic bytes, Pillow structural verify, max 10MB limit)
+- [x] Cryptographic UUID storage for uploaded files preventing directory traversal
+- [x] End-to-end MobileNetV2 prediction pipeline with tuned UNCERTAIN thresholds
+- [x] Grad-CAM explainability heatmap generation and storage
+- [x] Official scope disclaimer included in every prediction response
+- [x] Missing model weights properly mapped to HTTP 503 Service Unavailable
+- [x] User history listing with page/per_page pagination and strict user isolation
+- [x] Detail view and deletion with object-level authorization (403 for non-owners)
+- [x] Secure authenticated image serving endpoint
+- [x] Dashboard summary metrics (total, real, fake, uncertain, recent 5)
+- [x] User profile retrieval and username update endpoints
+- [x] Full automated test suite passing (46/46 tests passing across all backend modules)
+
 ## Phase 9: React Frontend — PENDING
 ## Phase 10: Security Pass — PENDING
 ## Phase 11: Full Testing — PENDING

@@ -101,9 +101,13 @@ def _register_blueprints(app: Flask) -> None:
     """Registers application blueprints."""
     from backend.app.routes.health import health_bp
     from backend.app.routes.auth import auth_bp
+    from backend.app.routes.analysis import analysis_bp
+    from backend.app.routes.dashboard import dashboard_bp
 
     app.register_blueprint(health_bp)
     app.register_blueprint(auth_bp)
+    app.register_blueprint(analysis_bp)
+    app.register_blueprint(dashboard_bp)
 
 
 def _register_error_handlers(app: Flask) -> None:

@@ -3,8 +3,10 @@ conftest.py — Pytest Fixtures for ImageGuard Backend Tests.
 """
 
 import sys
+import io
 from pathlib import Path
 import pytest
+from PIL import Image
 
 # Ensure backend and ml directories are on PYTHONPATH
 project_root = Path(__file__).resolve().parent.parent.parent
@@ -90,6 +92,52 @@ def authenticated_client(app, create_test_user, test_user_data):
             "email": test_user_data["email"],
             "password": test_user_data["password"],
         },
+    )
+    yield test_client
+    if hasattr(test_client, "_cookies"):
+        test_client._cookies.clear()
+
+
+@pytest.fixture
+def dummy_jpeg_bytes():
+    """Generates valid in-memory JPEG bytes."""
+    buf = io.BytesIO()
+    img = Image.new("RGB", (64, 64), color=(120, 150, 180))
+    img.save(buf, format="JPEG")
+    return buf.getvalue()
+
+
+@pytest.fixture
+def dummy_png_bytes():
+    """Generates valid in-memory PNG bytes."""
+    buf = io.BytesIO()
+    img = Image.new("RGB", (64, 64), color=(200, 100, 50))
+    img.save(buf, format="PNG")
+    return buf.getvalue()
+
+
+@pytest.fixture
+def second_user(app):
+    """Creates a second distinct user for access control tests."""
+    with app.app_context():
+        user = User(
+            username="seconduser",
+            email="second@example.com",
+            password="SecurePassword456!",
+        )
+        db.session.add(user)
+        db.session.commit()
+        db.session.refresh(user)
+        return user
+
+
+@pytest.fixture
+def second_client(app, second_user):
+    """Test client authenticated as the second user."""
+    test_client = app.test_client()
+    test_client.post(
+        "/api/auth/login",
+        json={"email": "second@example.com", "password": "SecurePassword456!"},
     )
     yield test_client
     if hasattr(test_client, "_cookies"):
