@@ -48,19 +48,23 @@
 ## Phase 3: Dataset ✅
 **Date:** 2026-11-26
 
-- Verified CIFAKE: MIT license, Kaggle source (jordan-bird), 120K images, 32×32 PNG.
-- Documented provenance, structure, composition, and known limitations.
-- Created `ml/scripts/download_cifake.py` — Kaggle API download script.
-- Created `ml/scripts/inspect_dataset.py` — quality inspection (dimensions, formats, corrupt files, sample grid).
-- Created `ml/scripts/data_pipeline.py` — tf.data pipeline with:
+- Verified CIFAKE: MIT license, Kaggle source (birdy654 / jordan-bird), 120,000 images, 32×32 RGB JPEG.
+- Real verification results from `inspect_dataset.py`:
+  - `train/REAL`: 50,000 images (32×32, RGB, JPEG, 0 corrupt)
+  - `train/FAKE`: 50,000 images (32×32, RGB, JPEG, 0 corrupt)
+  - `test/REAL`: 10,000 images (32×32, RGB, JPEG, 0 corrupt)
+  - `test/FAKE`: 10,000 images (32×32, RGB, JPEG, 0 corrupt)
+  - Total: 120,000 images verified, 0 corrupt, balance ratio 1.00 (perfect balance).
+- Created `ml/scripts/download_cifake.py` (updated to support both modern Kaggle API tokens and legacy tokens).
+- Created `ml/scripts/inspect_dataset.py` and generated sample grid (`ml/data/cifake_sample_grid.png`).
+- Created `ml/scripts/data_pipeline.py`:
   - 80/20 validation split from train (seed=42)
-  - Label flip (FAKE→1, REAL→0) for intuitive sigmoid output
-  - MobileNetV2 preprocessing ([-1, 1])
-  - Augmentation on training only (flip, rotate, zoom, brightness)
+  - Label flip (REAL=0, FAKE=1)
+  - MobileNetV2 preprocessing (scaled to [-1, 1])
+  - Data augmentation on training only (flip, rotate, zoom, brightness)
   - Independent test set loader
 - Identified GenImage as independent test set for generalization.
-- Dataset documentation: `docs/DATASET.md`.
-- **Awaiting:** Student to download CIFAKE and run inspection.
+- Documented in `docs/DATASET.md`.
 ## Phase 4: Model — PENDING
 ## Phase 5: Evaluation — PENDING
 ## Phase 6: Flask Foundation — PENDING

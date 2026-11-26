@@ -3,15 +3,25 @@ download_cifake.py — Download the CIFAKE dataset from Kaggle.
 
 HOW TO USE:
 -----------
-1. Go to https://www.kaggle.com/settings → API → "Create New Token"
-   This downloads a file called kaggle.json.
-2. Place kaggle.json in:
-   - Windows: C:\\Users\\<YourUser>\\.kaggle\\kaggle.json
-   - Linux/Mac: ~/.kaggle/kaggle.json
-   - Colab: upload it and run:
-       from google.colab import files
-       files.upload()  # upload kaggle.json
-       !mkdir -p ~/.kaggle && mv kaggle.json ~/.kaggle/ && chmod 600 ~/.kaggle/kaggle.json
+1. Go to https://www.kaggle.com/settings → API → "Create New API Token"
+   Kaggle gives you an API token string (starts with KGAT_...).
+
+2. Save the token:
+   OPTION A — Environment variable (temporary, per-session):
+       Windows:  set KAGGLE_API_TOKEN=KGAT_your_token_here
+       Linux:    export KAGGLE_API_TOKEN=KGAT_your_token_here
+
+   OPTION B — File (persistent):
+       Windows:  Save token to C:\\Users\\<YourUser>\\.kaggle\\access_token
+       Linux:    Save token to ~/.kaggle/access_token (chmod 600)
+
+   OPTION C — Legacy kaggle.json (if you have one from before):
+       Place kaggle.json in ~/.kaggle/kaggle.json
+
+   Colab:
+       import os
+       os.environ["KAGGLE_API_TOKEN"] = "KGAT_your_token_here"
+
 3. Run this script:
        python ml/scripts/download_cifake.py
 

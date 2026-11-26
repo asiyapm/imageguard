@@ -61,8 +61,9 @@
 - [x] CIFAKE limitations documented (32×32, single generator, CIFAR-10 categories)
 - [x] Dataset provenance recorded in docs/DATASET.md
 - [x] Large data excluded from git (.gitignore)
-- [ ] Student downloads CIFAKE and runs inspection script
-- [ ] Student prepares independent test set subset
+- [x] CIFAKE downloaded and extracted locally (120,000 images verified)
+- [x] Inspection script executed with 0 corrupt images and perfect 1.00 balance
+- [ ] Prepare independent test set subset (Phase 5 evaluation)
 ## Phase 4: Model — PENDING
 ## Phase 5: Evaluation — PENDING
 ## Phase 6: Flask Foundation — PENDING
