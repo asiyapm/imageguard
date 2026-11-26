@@ -76,6 +76,15 @@ def create_app(config_name: Optional[str] = None) -> Flask:
     # 5. Register Blueprints
     _register_blueprints(app)
 
+    # 6. Defense-in-depth Security Headers
+    @app.after_request
+    def set_security_headers(response):
+        response.headers["X-Content-Type-Options"] = "nosniff"
+        response.headers["X-Frame-Options"] = "DENY"
+        response.headers["Referrer-Policy"] = "strict-origin-when-cross-origin"
+        response.headers["Content-Security-Policy"] = "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:;"
+        return response
+
     app.logger.info(f"ImageGuard application initialized in '{config_name}' mode.")
     return app
 

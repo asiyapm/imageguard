@@ -48,6 +48,19 @@ Thresholds are tuned on validation data (not test data) to balance precision vs.
 **Consequence:** Must handle CSRF (since cookies are sent automatically). Use Flask-WTF's CSRF protection with a token in the `X-CSRFToken` header.
 
 ## D-008: Argon2 Password Hashing
+**Context:** Need robust cryptographic password protection.  
+**Decision:** Argon2id via `argon2-cffi`. Winner of the Password Hashing Competition; resistant to GPU-based cracking.  
+**Consequence:** Passwords hashed with high memory/time hardness.
+
+## D-009: Defense-in-Depth HTTP Security Headers
+**Context:** Need protection against clickjacking, MIME sniffing, and cross-site data leakage.  
+**Decision:** Inject `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy: strict-origin-when-cross-origin`, and `Content-Security-Policy` via `@app.after_request` in Flask app factory.  
+**Consequence:** Every response (successful or error) consistently carries standard browser security protections.
+
+## D-010: Multi-Tiered CSRF and CORS Controls
+**Context:** Frontend runs on `http://localhost:5173` and backend on `http://localhost:5000` with session cookies.  
+**Decision:** Strict CORS origin lockdown to single frontend URL (`CORS_ORIGIN`), with Flask-WTF token protection enforced on all mutating HTTP methods (POST, PUT, DELETE).  
+**Consequence:** Prevents unauthorized cross-origin requests from executing state-changing operations even if cookies are present.
 **Context:** Need to store passwords securely.  
 **Decision:** Argon2id via `argon2-cffi`. Argon2 won the Password Hashing Competition (2015) and is the current best practice.  
 **Why not bcrypt:** Argon2 is newer and resistant to GPU-based attacks because it's memory-hard (requires lots of RAM to crack, not just CPU/GPU speed).  

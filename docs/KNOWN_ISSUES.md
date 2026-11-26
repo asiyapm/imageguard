@@ -22,5 +22,12 @@
 **Impact:** Slower iteration cycle (upload script → run → download model).  
 **Workaround:** Training script is designed to run in both environments.
 
+### KI-004: Dependency Audit Vulnerabilities in Legacy Dev Tooling
+**Severity:** Medium  
+**Description:** 
+- `npm audit` flagged moderate/critical vulnerabilities in devDependencies (`@vitest/mocker` and `tinypool` via Vitest). Vitest 5.x introduces breaking changes. Because Vitest is strictly a developer-time test runner and excluded from the production bundle (`npm run build`), production deployment is unaffected.
+- `pip-audit` flagged advisory records for Pillow (fixed in 12.x/13.x) and older Flask/pip dependencies. In our backend, upload security does not rely solely on Pillow; file uploads undergo strict raw binary magic-byte validation (`\xff\xd8\xff` / `\x89PNG\r\n\x1a\n`) and max size enforcement (10 MB) prior to any parsing.
+**Mitigation:** Retain pinned versions that guarantee Python 3.13 + TensorFlow 2.21 + React 19 compatibility. Document in security audit review. Safe updates can be applied after integration milestones.
+
 ## Resolved
 _(none yet)_

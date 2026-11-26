@@ -139,7 +139,17 @@
 - [x] Full production build verified (`npm run build` passing)
 - [x] Automated frontend unit and component tests passing (7/7 Vitest tests passing)
 
-## Phase 10: Security Pass — PENDING
+## Phase 10: Security Pass
+- [x] Run `pip-audit` on Python dependencies and document findings (KI-004)
+- [x] Run `npm audit` on frontend packages and verify production bundle immunity
+- [x] Implement defense-in-depth security headers in Flask (`X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Content-Security-Policy`)
+- [x] Create automated security test suite (`backend/tests/test_security.py`)
+- [x] Verify CSRF token rejection and acceptance contracts
+- [x] Verify single-origin CORS enforcement and malicious origin rejection
+- [x] Verify rate limiter triggers HTTP 429 when threshold exceeded
+- [x] Verify full backend test suite passes with zero regressions (53/53 tests passing)
+- [x] Update `docs/KNOWN_ISSUES.md` and `docs/DECISIONS.md` (D-009, D-010, KI-004)
+
 ## Phase 11: Full Testing — PENDING
 ## Phase 12: Deployment Prep — PENDING
 ## Phase 13: MCA Documentation — PENDING

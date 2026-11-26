@@ -209,7 +209,25 @@
   - 7/7 tests passing across core components and authentication pages.
 - Successfully compiled production bundle with Vite (`npm run build`: 1,421 modules transformed, 1.05 MB bundle, gzip 314 kB).
 
-## Phase 10: Security Pass — PENDING
+## Phase 10: Security Pass ✅
+**Date:** 2026-11-26
+
+- Executed dependency security audits:
+  - `pip-audit`: Identified known advisories across development/build packages. Documented in `docs/KNOWN_ISSUES.md` (KI-004). Defense-in-depth measures in place: raw magic-byte verification, size validation, and isolated file processing.
+  - `npm audit`: Audited frontend dependencies; verified production bundle is clean (vulnerabilities isolated strictly to development test harness `tinypool`/`@vitest/mocker`).
+- Injected defense-in-depth HTTP security headers on all Flask responses via `@app.after_request`:
+  - `X-Content-Type-Options: nosniff` (prevents MIME type sniffing).
+  - `X-Frame-Options: DENY` (prevents clickjacking via iframes).
+  - `Referrer-Policy: strict-origin-when-cross-origin` (prevents URL leakage).
+  - `Content-Security-Policy: default-src 'self' ...` (restricts script/style/image execution origins).
+- Implemented comprehensive security verification test suite in `backend/tests/test_security.py`:
+  - Verified presence of all security headers on both 200 OK and 404/error responses.
+  - Verified CSRF protection rejection on POST when `WTF_CSRF_ENABLED = True` and missing token (HTTP 400).
+  - Verified CSRF protection acceptance on POST with valid `X-CSRFToken` header (HTTP 201).
+  - Verified CORS origin enforcement (`http://localhost:5173` allowed; unauthorized origins stripped).
+  - Verified rate limiting enforcement (exceeding limit properly returns HTTP 429).
+- All 53 backend tests passing (`pytest backend/tests/ -v`).
+
 ## Phase 11: Full Testing — PENDING
 ## Phase 12: Deployment Prep — PENDING
 ## Phase 13: MCA Documentation — PENDING
