@@ -1,0 +1,74 @@
+{
+  "model_file": "imageguard_model.keras",
+  "evaluation_timestamp": "2026-11-26",
+  "thresholds": {
+    "low": 0.45,
+    "high": 0.55,
+    "tuning_details": {
+      "sweep": [
+        {
+          "threshold_low": 0.45,
+          "threshold_high": 0.55,
+          "uncertain_rate": 0.15,
+          "decided_accuracy": 0.8272
+        },
+        {
+          "threshold_low": 0.4,
+          "threshold_high": 0.6,
+          "uncertain_rate": 0.2875,
+          "decided_accuracy": 0.8772
+        },
+        {
+          "threshold_low": 0.35,
+          "threshold_high": 0.65,
+          "uncertain_rate": 0.4062,
+          "decided_accuracy": 0.9158
+        },
+        {
+          "threshold_low": 0.3,
+          "threshold_high": 0.7,
+          "uncertain_rate": 0.5062,
+          "decided_accuracy": 0.9304
+        },
+        {
+          "threshold_low": 0.25,
+          "threshold_high": 0.75,
+          "uncertain_rate": 0.6594,
+          "decided_accuracy": 0.9541
+        }
+      ],
+      "selected": {
+        "low": 0.45,
+        "high": 0.55
+      }
+    }
+  },
+  "cifake_test_metrics": {
+    "threshold": 0.5,
+    "accuracy": 0.684375,
+    "precision": 0.7614678899082569,
+    "recall": 0.5253164556962026,
+    "f1": 0.6217228464419475,
+    "confusion_matrix": {
+      "tn": 136,
+      "fp": 26,
+      "fn": 75,
+      "tp": 83
+    },
+    "auc": 0.794967963744335
+  },
+  "independent_test_metrics": {
+    "threshold": 0.5,
+    "accuracy": 0.23,
+    "precision": 0.06451612903225806,
+    "recall": 0.04,
+    "f1": 0.04938271604938271,
+    "confusion_matrix": {
+      "tn": 21,
+      "fp": 29,
+      "fn": 48,
+      "tp": 2
+    },
+    "auc": 0.05360000000000001
+  }
+}

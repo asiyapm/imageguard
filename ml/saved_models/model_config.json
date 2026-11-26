@@ -1,0 +1,34 @@
+{
+  "img_height": 224,
+  "img_width": 224,
+  "batch_size": 32,
+  "validation_split": 0.2,
+  "seed": 42,
+  "class_names": [
+    "REAL",
+    "FAKE"
+  ],
+  "label_mapping": {
+    "REAL": 0,
+    "FAKE": 1
+  },
+  "preprocessing": "mobilenet_v2",
+  "augmentation": {
+    "horizontal_flip": true,
+    "rotation": 0.04,
+    "zoom": 0.1,
+    "brightness": 0.2
+  },
+  "architecture": {
+    "base_model": "MobileNetV2",
+    "weights": "imagenet",
+    "pooling": "GlobalAveragePooling2D",
+    "dropout_rate": 0.5,
+    "output_activation": "sigmoid",
+    "loss": "BinaryCrossentropy"
+  },
+  "thresholds": {
+    "low": 0.45,
+    "high": 0.55
+  }
+}
