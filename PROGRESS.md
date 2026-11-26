@@ -65,7 +65,24 @@
   - Independent test set loader
 - Identified GenImage as independent test set for generalization.
 - Documented in `docs/DATASET.md`.
-## Phase 4: Model — PENDING
+## Phase 4: Model ✅
+**Date:** 2026-11-26
+
+- Designed MobileNetV2 architecture in `ml/scripts/model.py`:
+  - Base: Pre-trained on ImageNet, frozen (2,257,984 non-trainable params).
+  - Head: GlobalAveragePooling2D -> Dropout(0.5) -> Dense(1, sigmoid) (1,281 trainable params).
+  - Fine-tuning function: `unfreeze_for_finetuning()` allowing top 20 layers unfreezing with 1e-5 learning rate.
+- Created `ml/scripts/train.py`:
+  - Seeds set for Python, NumPy, TensorFlow (SEED=42).
+  - Callbacks configured: ModelCheckpoint (`val_loss`), EarlyStopping (`patience=5`), ReduceLROnPlateau (`patience=2`).
+  - Training curves plotting and JSON history logging.
+  - Preprocessing configuration export (`model_config.json`).
+- Created Jupyter Notebook `ml/notebooks/ImageGuard_Training.ipynb` configured for Google Colab (free GPU) and Kaggle.
+- Ran live smoke test:
+  - Verified total parameters (2,259,265) and trainable parameters (1,281).
+  - Verified dummy batch forward pass shape: `(2, 1)` with outputs bounded in `[0.0, 1.0]`.
+  - Verified fine-tuning unfreezing: 1,196,161 trainable parameters.
+- Created `docs/MODEL.md`.
 ## Phase 5: Evaluation — PENDING
 ## Phase 6: Flask Foundation — PENDING
 ## Phase 7: Database & Auth — PENDING

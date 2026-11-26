@@ -64,7 +64,20 @@
 - [x] CIFAKE downloaded and extracted locally (120,000 images verified)
 - [x] Inspection script executed with 0 corrupt images and perfect 1.00 balance
 - [ ] Prepare independent test set subset (Phase 5 evaluation)
-## Phase 4: Model — PENDING
+## Phase 4: Model
+- [x] Defined MobileNetV2 with ImageNet weights and frozen base (ml/scripts/model.py)
+- [x] Custom classification head added: GlobalAveragePooling2D -> Dropout(0.5) -> Dense(1, sigmoid)
+- [x] Single sigmoid neuron output with Binary Cross-Entropy loss
+- [x] Consistent label mapping (REAL=0, FAKE=1)
+- [x] Early stopping (patience=5, restore_best_weights=True)
+- [x] ModelCheckpoint saving best val_loss (.keras)
+- [x] ReduceLROnPlateau (factor=0.2, patience=2)
+- [x] Deterministic random seeds fixed (42) across Python, NumPy, TensorFlow
+- [x] Optional fine-tuning module implemented (unfreeze top 20 layers, LR=1e-5)
+- [x] Training curves plot generator and JSON history saver
+- [x] Colab / Kaggle training notebook created (ml/notebooks/ImageGuard_Training.ipynb)
+- [x] Smoke test executed: verified model instantiation, layer freezing, forward pass bounds
+- [x] Documented in docs/MODEL.md and committed to git
 ## Phase 5: Evaluation — PENDING
 ## Phase 6: Flask Foundation — PENDING
 ## Phase 7: Database & Auth — PENDING
