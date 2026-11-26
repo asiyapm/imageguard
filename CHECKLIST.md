@@ -91,7 +91,16 @@
 - [x] Built Grad-CAM heatmap visualization function
 - [x] Verified missing model raises ModelUnavailableError (HTTP 503 contract)
 - [x] Documented honest discussion of generalization failure and false alarms in docs/EVALUATION.md
-## Phase 6: Flask Foundation — PENDING
+## Phase 6: Flask Foundation
+- [x] Application factory pattern (`create_app`) with environment profiles (dev, test, prod)
+- [x] Pinned backend dependencies installed and verified
+- [x] Core extensions initialized (`db`, `migrate`, `login_manager`, `csrf`, `limiter`, `cors`)
+- [x] Standardized API JSON response envelope (`status`, `data`, `message`)
+- [x] Centralized error handlers for 400, 401, 403, 404, 405, 413, 429, 500, and 503 (ModelUnavailableError)
+- [x] System health endpoint `GET /api/health` checking DB and ML engine
+- [x] Server entry point `backend/run.py`
+- [x] Comprehensive foundation test suite executed (6/6 tests passing)
+
 ## Phase 7: Database & Auth — PENDING
 ## Phase 8: Prediction API — PENDING
 ## Phase 9: React Frontend — PENDING

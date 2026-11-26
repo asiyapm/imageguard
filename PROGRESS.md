@@ -101,7 +101,22 @@
   - Integrated Grad-CAM explainability heatmap generator.
   - Verified live single-image prediction and missing-model exception handling.
 - Documented in `docs/EVALUATION.md`.
-## Phase 6: Flask Foundation — PENDING
+## Phase 6: Flask Foundation ✅
+**Date:** 2026-11-26
+
+- Installed backend production and testing dependencies (`Flask`, `Flask-SQLAlchemy`, `Flask-Migrate`, `Flask-Login`, `Flask-Limiter`, `Flask-CORS`, `Flask-WTF`, `marshmallow`, `argon2-cffi`, `python-dotenv`, `waitress`, `pytest`, `pytest-cov`, `pip-audit`).
+- Implemented application factory pattern in `backend/app/__init__.py` supporting `development`, `testing`, and `production` configurations.
+- Implemented environment-specific settings in `backend/app/config.py`:
+  - Enforced 10 MB maximum payload limit (`MAX_CONTENT_LENGTH = 10 * 1024 * 1024`).
+  - Session cookie security (`SESSION_COOKIE_HTTPONLY=True`, `SESSION_COOKIE_SAMESITE='Lax'`, `SESSION_COOKIE_SECURE` in production).
+  - Explicit single allowed origin CORS configuration (`http://localhost:5173`).
+- Registered core extensions in `backend/app/extensions.py` (`db`, `migrate`, `login_manager`, `csrf`, `limiter`, `cors`).
+- Standardized API envelope response helpers in `backend/app/utils/responses.py` (`{"status": "success"|"error", "data": ..., "message": ...}`).
+- Centralized JSON error handlers in `create_app()` for 400, 401, 403, 404, 405, 413, 429, 500, and `ModelUnavailableError` (HTTP 503).
+- Implemented system health check route `GET /api/health` validating SQLite connection and ML model engine availability.
+- Created application entrypoint `backend/run.py`.
+- Developed automated test suite `backend/tests/test_foundation.py` (6 tests covering config loading, health check, 404/405 envelopes, 503 model missing handler, and CORS headers). All 6 passed in 2.16s.
+
 ## Phase 7: Database & Auth — PENDING
 ## Phase 8: Prediction API — PENDING
 ## Phase 9: React Frontend — PENDING
