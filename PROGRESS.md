@@ -175,7 +175,40 @@
   - Tested dashboard metric aggregations and profile updates.
 - Full backend suite now passes 46/46 tests (`pytest backend/tests/ -v` in 18.69s).
 
-## Phase 9: React Frontend — PENDING
+## Phase 9: React Frontend ✅
+**Date:** 2026-11-26
+
+- Initialized modern single-page application using React 19 and Vite (`frontend/`).
+- Configured cybersecurity-themed dark mode aesthetic in `frontend/src/theme.js` (deep navy `#0a0f1d`, paper `#11192e`, cyber cyan `#00e5ff`, authentic green `#00e676`, synthetic red `#ff1744`, uncertain amber `#ffab00`).
+- Configured Vite development reverse proxy to forward `/api` requests to Flask backend at `http://localhost:5000`.
+- Built modular API communication layer (`frontend/src/api/`):
+  - `client.js`: Axios instance with `withCredentials: true` and request interceptor attaching `X-CSRFToken`.
+  - `auth.js`: Registration, login, logout, me, and CSRF token bootstrap endpoints.
+  - `analysis.js`: Image upload predict, history pagination, detail view, deletion, and image serving URL helper.
+  - `dashboard.js`: Summary statistics, user profile, and username update service.
+- Implemented global session management with React Context in `frontend/src/context/AuthContext.jsx`:
+  - Automatically verifies active sessions on mount via `/api/auth/me` and bootstraps CSRF tokens.
+  - Manages `user`, `loading`, `isAuthenticated`, `login`, `register`, and `logout`.
+- Built reusable forensic UI components (`frontend/src/components/`):
+  - `Navbar.jsx`: Responsive app bar with brand identity, authenticated navigation, and user avatar dropdown menu.
+  - `ProtectedRoute.jsx`: Client-side route guard redirecting unauthenticated users to `/login`.
+  - `ScopeDisclaimer.jsx`: Prominently renders the non-negotiable system scope notice:
+    *"The model detects patterns learned from its training data. It is an estimate, not proof of authenticity. It targets AI-generated images, not face-swap video deepfakes."*
+  - `ConfidenceBadge.jsx`: Color-coded chip and calibrated confidence progress meter.
+  - `GradCamViewer.jsx`: Dual-mode viewer providing both side-by-side comparison and opacity-adjustable overlay for Grad-CAM explainability heatmaps.
+- Built all primary application pages (`frontend/src/pages/`):
+  - `LandingPage.jsx`: Project overview, scope disclaimer, and technical architecture highlights.
+  - `LoginPage.jsx`: Authentication form with validation and session creation.
+  - `RegisterPage.jsx`: Account registration with live password complexity requirement checklist.
+  - `DashboardPage.jsx`: 4 metric cards, Recharts classification breakdown distribution chart, and recent scan list.
+  - `UploadPage.jsx`: Drag-and-drop file upload zone, client-side format/size validation, real-time scanning progress, metadata breakdown, and interactive Grad-CAM heatmap viewer.
+  - `HistoryPage.jsx`: Paginated audit table with record detail modal and secure deletion.
+  - `ProfilePage.jsx`: Account information and username update form with conflict handling.
+  - `NotFoundPage.jsx`: Cyber-themed 404 error page.
+- Created Vitest + React Testing Library test suite (`frontend/src/__tests__/`):
+  - 7/7 tests passing across core components and authentication pages.
+- Successfully compiled production bundle with Vite (`npm run build`: 1,421 modules transformed, 1.05 MB bundle, gzip 314 kB).
+
 ## Phase 10: Security Pass — PENDING
 ## Phase 11: Full Testing — PENDING
 ## Phase 12: Deployment Prep — PENDING

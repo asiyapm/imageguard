@@ -125,7 +125,20 @@
 - [x] User profile retrieval and username update endpoints
 - [x] Full automated test suite passing (46/46 tests passing across all backend modules)
 
-## Phase 9: React Frontend — PENDING
+## Phase 9: React Frontend
+- [x] Vite + React 19 single-page app scaffolded with cybersecurity dark theme
+- [x] Vite development proxy configured to route `/api` to Flask backend
+- [x] Centralized Axios client with `withCredentials: true` and automatic CSRF header injection
+- [x] Global `AuthContext` managing session lifecycle, login, registration, and logout
+- [x] Mandatory scope disclaimer rendered across landing, dashboard, and prediction views
+- [x] Drag-and-drop image upload zone with client-side JPEG/PNG and 10MB limits
+- [x] Interactive Grad-CAM heatmap viewer (side-by-side & adjustable opacity overlay)
+- [x] Dashboard with summary metrics and Recharts classification breakdown chart
+- [x] Paginated forensic audit history table with detail modal and delete actions
+- [x] Account profile page with dynamic username updating
+- [x] Full production build verified (`npm run build` passing)
+- [x] Automated frontend unit and component tests passing (7/7 Vitest tests passing)
+
 ## Phase 10: Security Pass — PENDING
 ## Phase 11: Full Testing — PENDING
 ## Phase 12: Deployment Prep — PENDING
