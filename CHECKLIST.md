@@ -29,7 +29,24 @@
 - [x] `CHECKLIST.md` created
 - [x] Git initialized and Phase 0+1 committed
 
-## Phase 2: ML Fundamentals — PENDING
+## Phase 2: ML Fundamentals
+- [x] AI/ML/DL explained with analogy and exercise
+- [x] Supervised learning explained
+- [x] Image classification explained
+- [x] Neural networks (neurons, weights, bias, activation) explained
+- [x] CNNs (convolution, pooling, feature hierarchy) explained
+- [x] Transfer learning explained
+- [x] MobileNetV2 architecture and rationale explained
+- [x] Train/validation/test splits explained
+- [x] Preprocessing (resize, RGB, normalize) explained
+- [x] Data augmentation explained
+- [x] Epochs, batches, learning rate explained
+- [x] Overfitting and prevention (dropout, early stopping) explained
+- [x] Accuracy, precision, recall, F1 explained with worked example
+- [x] Confusion matrix explained with worked example
+- [x] Inference pipeline explained
+- [x] Summary table for viva reference created
+- [ ] Student confirms understanding (exercises answered)
 ## Phase 3: Dataset — PENDING
 ## Phase 4: Model — PENDING
 ## Phase 5: Evaluation — PENDING

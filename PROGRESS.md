@@ -38,7 +38,13 @@
 
 ---
 
-## Phase 2: ML Fundamentals — PENDING
+## Phase 2: ML Fundamentals ✅
+**Date:** 2026-11-26
+
+- 15 ML concepts taught in order with analogies, ImageGuard links, tiny examples, and exercises.
+- Topics: AI/ML/DL, supervised learning, image classification, neural networks, CNNs, transfer learning, MobileNetV2, train/val/test, preprocessing, augmentation, epochs/batches/LR, overfitting, accuracy/precision/recall/F1, confusion matrix, inference.
+- Document: `docs/ML_FUNDAMENTALS.md`
+- Awaiting student confirmation of understanding before training.
 ## Phase 3: Dataset — PENDING
 ## Phase 4: Model — PENDING
 ## Phase 5: Evaluation — PENDING
