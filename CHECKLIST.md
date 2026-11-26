@@ -101,7 +101,16 @@
 - [x] Server entry point `backend/run.py`
 - [x] Comprehensive foundation test suite executed (6/6 tests passing)
 
-## Phase 7: Database & Auth — PENDING
+## Phase 7: Database & Auth
+- [x] SQLAlchemy entities created (`User` and `AnalysisHistory`) with 1:N cascade delete
+- [x] Secure password hashing using Argon2id (`argon2-cffi`)
+- [x] Marshmallow schemas for registration, login, and user profile serialization
+- [x] Authentication routes implemented (`/register`, `/login`, `/logout`, `/me`, `/csrf-token`)
+- [x] Flask-Login session management with JSON-based `unauthorized_handler` (HTTP 401)
+- [x] SameSite Lax and HttpOnly session cookies
+- [x] Rate limiting applied to sensitive auth endpoints
+- [x] Comprehensive authentication test suite passing (21/21 auth tests, 27/27 total tests)
+
 ## Phase 8: Prediction API — PENDING
 ## Phase 9: React Frontend — PENDING
 ## Phase 10: Security Pass — PENDING

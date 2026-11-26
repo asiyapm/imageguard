@@ -31,11 +31,15 @@ def error_response(
     message: str = "An unexpected error occurred.",
     status_code: int = 400,
     data: Any = None,
+    details: Any = None,
 ) -> Tuple[Response, int]:
-    """Formats an error JSON response."""
+    """Formats an error JSON response.
+
+    Supports both 'data' and 'details' kwargs for flexible schema error payloads.
+    """
     payload = {
         "status": "error",
-        "data": data,
+        "data": details if details is not None else data,
         "message": message,
     }
     return jsonify(payload), status_code

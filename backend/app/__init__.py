@@ -56,8 +56,19 @@ def create_app(config_name: Optional[str] = None) -> Flask:
     )
 
     # Flask-Login defaults
-    login_manager.login_view = "auth.login"
     login_manager.session_protection = "strong"
+
+    @login_manager.user_loader
+    def load_user(user_id: str):
+        from backend.app.models.user import User
+        try:
+            return db.session.get(User, int(user_id))
+        except (ValueError, TypeError):
+            return None
+
+    @login_manager.unauthorized_handler
+    def unauthorized():
+        return error_response("Authentication required to access this resource.", status_code=401)
 
     # 4. Register Centralized Error Handlers
     _register_error_handlers(app)
@@ -89,8 +100,10 @@ def _configure_logging(app: Flask) -> None:
 def _register_blueprints(app: Flask) -> None:
     """Registers application blueprints."""
     from backend.app.routes.health import health_bp
+    from backend.app.routes.auth import auth_bp
 
     app.register_blueprint(health_bp)
+    app.register_blueprint(auth_bp)
 
 
 def _register_error_handlers(app: Flask) -> None:

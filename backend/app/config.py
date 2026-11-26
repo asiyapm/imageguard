@@ -71,6 +71,7 @@ class TestingConfig(BaseConfig):
     """Testing environment configuration (In-Memory SQLite, CSRF disabled for unit tests)."""
     DEBUG = False
     TESTING = True
+    LOGIN_DISABLED = False
     SQLALCHEMY_DATABASE_URI = "sqlite:///:memory:"
     WTF_CSRF_ENABLED = False
     RATELIMIT_ENABLED = False

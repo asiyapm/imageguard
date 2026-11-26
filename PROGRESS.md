@@ -117,7 +117,37 @@
 - Created application entrypoint `backend/run.py`.
 - Developed automated test suite `backend/tests/test_foundation.py` (6 tests covering config loading, health check, 404/405 envelopes, 503 model missing handler, and CORS headers). All 6 passed in 2.16s.
 
-## Phase 7: Database & Auth — PENDING
+## Phase 7: Database & Authentication ✅
+**Date:** 2026-11-26
+
+- Designed and implemented SQLAlchemy entity models in `backend/app/models/`:
+  - `User`: Primary key, unique username, unique email, Argon2id `password_hash`, timestamps (`created_at`, `updated_at`), Flask-Login `UserMixin` compliance, safe `to_dict()`, and cascade delete relation with `AnalysisHistory`.
+  - `AnalysisHistory`: Primary key, `user_id` foreign key with cascade, prediction (`REAL`/`FAKE`/`UNCERTAIN`), confidence score, raw score, metadata (`format`, `dimensions`, `file_size_bytes`, `mode`, `has_exif`), Grad-CAM path, processing time, and timestamp.
+- Integrated Argon2id password hashing via `argon2-cffi` (`PasswordHasher` with salt and memory-hard parameterization).
+- Implemented input validation and serialization schemas in `backend/app/schemas/auth.py` with Marshmallow:
+  - `RegisterSchema`: username (alphanumeric with underscores, 3-50 chars), email (standard format), password (complexity rules: min 8 chars, >=1 uppercase, >=1 lowercase, >=1 digit, >=1 special character).
+  - `LoginSchema`: identifier (`email` or `username`), password.
+  - `UserResponseSchema`: serialization excluding sensitive password hashes.
+- Built authentication endpoints in `backend/app/routes/auth.py` (`auth_bp` mounted on `/api/auth`):
+  - `POST /api/auth/register`: validates input, returns 409 on duplicate email/username, creates user with Argon2id hash, starts session, returns 201 with user profile.
+  - `POST /api/auth/login`: authenticates against email or username via Argon2id, starts session, rate-limited to 10 per minute.
+  - `POST /api/auth/logout`: revokes session, clears Flask session, and deletes session cookies.
+  - `GET /api/auth/me`: `@login_required` endpoint returning current authenticated user profile.
+  - `GET /api/auth/csrf-token`: returns a valid CSRF token (`X-CSRFToken`) for SPA consumption.
+- Integrated Flask-Login:
+  - `user_loader` callback with modern SQLAlchemy `db.session.get(User, int(user_id))`.
+  - Custom `unauthorized_handler` returning JSON 401 envelope rather than HTML redirects.
+- Built automated test suite `backend/tests/test_auth.py` covering 21 test scenarios:
+  - Argon2id hashing/verification unit test.
+  - Registration success, duplicate email conflict (409), duplicate username conflict (409).
+  - 8 parameterized validation failure test cases (length, characters, email format, complexity rules).
+  - Login with email and username, invalid password rejection (401), unknown user rejection (401).
+  - Session verification (`/api/auth/me`) for authenticated and unauthenticated states.
+  - Logout and subsequent session invalidation.
+  - CSRF token retrieval endpoint.
+  - Relational cascade delete between `User` and `AnalysisHistory`.
+- All 27 tests across foundation and authentication suites passing (`pytest backend/tests/test_auth.py backend/tests/test_foundation.py`).
+
 ## Phase 8: Prediction API — PENDING
 ## Phase 9: React Frontend — PENDING
 ## Phase 10: Security Pass — PENDING
