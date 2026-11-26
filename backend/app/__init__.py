@@ -36,6 +36,7 @@ def create_app(config_name: Optional[str] = None) -> Flask:
 
     # Ensure instance and upload folders exist
     os.makedirs(app.instance_path, exist_ok=True)
+    os.makedirs(Path(app.config["SQLALCHEMY_DATABASE_URI"].replace("sqlite:///", "")).parent, exist_ok=True)
     os.makedirs(app.config["UPLOAD_FOLDER"], exist_ok=True)
 
     # 2. Configure Structured Logging
@@ -47,6 +48,10 @@ def create_app(config_name: Optional[str] = None) -> Flask:
     login_manager.init_app(app)
     csrf.init_app(app)
     limiter.init_app(app)
+
+    # Automatically create database tables if they do not exist
+    with app.app_context():
+        db.create_all()
 
     # CORS configuration with strict single allowed origin
     cors.init_app(
