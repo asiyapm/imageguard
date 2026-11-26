@@ -150,6 +150,15 @@
 - [x] Verify full backend test suite passes with zero regressions (53/53 tests passing)
 - [x] Update `docs/KNOWN_ISSUES.md` and `docs/DECISIONS.md` (D-009, D-010, KI-004)
 
-## Phase 11: Full Testing — PENDING
+## Phase 11: Full Testing
+- [x] Run full backend test suite with Pytest (53/53 tests passing)
+- [x] Measure backend code coverage (93% total statement coverage)
+- [x] Run full frontend test suite with Vitest (7/7 tests passing)
+- [x] Verify frontend production build (`npm run build` succeeds)
+- [x] Validate model failure contract (HTTP 503 on missing weights)
+- [x] Validate image format and magic-byte security rejection contracts
+- [x] Validate user isolation and object-level permission enforcement (HTTP 403)
+- [x] Validate presence of mandatory scope disclaimer across stack
+
 ## Phase 12: Deployment Prep — PENDING
 ## Phase 13: MCA Documentation — PENDING
