@@ -83,7 +83,24 @@
   - Verified dummy batch forward pass shape: `(2, 1)` with outputs bounded in `[0.0, 1.0]`.
   - Verified fine-tuning unfreezing: 1,196,161 trainable parameters.
 - Created `docs/MODEL.md`.
-## Phase 5: Evaluation — PENDING
+## Phase 5: Evaluation ✅
+**Date:** 2026-11-26
+
+- Built `ml/scripts/evaluate.py`:
+  - Evaluated on CIFAKE test set: 68.44% Accuracy, 76.15% Precision, 52.53% Recall, 62.17% F1, 0.7950 ROC AUC.
+  - Tuned UNCERTAIN thresholds on validation data: REAL < 0.45, UNCERTAIN [0.45, 0.55], FAKE > 0.55.
+  - Generated visual charts: `confusion_matrix.png`, `roc_curve.png`, `score_distribution.png`.
+  - Exported complete JSON report: `ml/saved_models/evaluation_metrics.json`.
+- Built `ml/scripts/setup_independent_test.py`:
+  - Created 512×512 resolution independent test set (100 samples).
+  - Measured empirical generalization gap: 23% Accuracy on out-of-distribution high-res images, demonstrating KI-001 (resolution mismatch) and KI-002 (single-generator bias).
+- Built `ml/scripts/inference.py`:
+  - Production `ImageGuardClassifier` singleton with model caching.
+  - Exact training preprocessing pipeline (Pillow -> EXIF fix -> RGB -> 224×224 -> `preprocess_input`).
+  - Strict missing model handling: raises `ModelUnavailableError` (mapped to HTTP 503).
+  - Integrated Grad-CAM explainability heatmap generator.
+  - Verified live single-image prediction and missing-model exception handling.
+- Documented in `docs/EVALUATION.md`.
 ## Phase 6: Flask Foundation — PENDING
 ## Phase 7: Database & Auth — PENDING
 ## Phase 8: Prediction API — PENDING

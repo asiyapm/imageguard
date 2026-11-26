@@ -18,6 +18,15 @@ LABEL MAPPING:
 - This makes sigmoid interpretation intuitive: high = likely fake
 """
 
+import os
+from pathlib import Path
+
+# Ensure KERAS_HOME points to local project workspace cache if not set
+if "KERAS_HOME" not in os.environ:
+    _local_keras = Path(__file__).resolve().parent.parent.parent / ".keras"
+    if _local_keras.is_dir():
+        os.environ["KERAS_HOME"] = str(_local_keras)
+
 import tensorflow as tf
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 from pathlib import Path
@@ -167,13 +176,13 @@ def load_train_val_datasets(
     return train_ds, val_ds
 
 
-def load_test_dataset(data_dir: str | Path) -> tf.data.Dataset:
+def load_test_dataset(data_dir: str | Path, shuffle: bool = True) -> tf.data.Dataset:
     """Load the CIFAKE test set.
-
-    NO augmentation, NO shuffling — this is the untouched evaluation set.
 
     Args:
         data_dir: Path to the CIFAKE root (contains train/ and test/ folders).
+        shuffle: Whether to shuffle. True by default with fixed seed to ensure
+                 representative balance even if evaluating on a subset.
 
     Returns:
         A preprocessed and batched tf.data.Dataset.
@@ -186,7 +195,8 @@ def load_test_dataset(data_dir: str | Path) -> tf.data.Dataset:
         image_size=IMG_SIZE,
         batch_size=BATCH_SIZE,
         label_mode="int",
-        shuffle=False,
+        shuffle=shuffle,
+        seed=SEED,
     )
 
     # Flip labels and preprocess (no augmentation)

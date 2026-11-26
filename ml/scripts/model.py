@@ -12,6 +12,15 @@ Sigmoid output represents P(FAKE). Close to 1.0 = AI-generated; close to 0.0 = R
 """
 
 from typing import Tuple
+import os
+from pathlib import Path
+
+# Ensure KERAS_HOME points to local project workspace cache if not set
+if "KERAS_HOME" not in os.environ:
+    _local_keras = Path(__file__).resolve().parent.parent.parent / ".keras"
+    if _local_keras.is_dir():
+        os.environ["KERAS_HOME"] = str(_local_keras)
+
 import tensorflow as tf
 from tensorflow.keras import layers, models
 from tensorflow.keras.applications import MobileNetV2

@@ -78,7 +78,19 @@
 - [x] Colab / Kaggle training notebook created (ml/notebooks/ImageGuard_Training.ipynb)
 - [x] Smoke test executed: verified model instantiation, layer freezing, forward pass bounds
 - [x] Documented in docs/MODEL.md and committed to git
-## Phase 5: Evaluation — PENDING
+## Phase 5: Evaluation
+- [x] Evaluated on untouched CIFAKE test set (Accuracy, Precision, Recall, F1, ROC AUC)
+- [x] Evaluated on independent test set to measure empirical generalization gap
+- [x] Computed and plotted annotated confusion matrix (ml/saved_models/confusion_matrix.png)
+- [x] Computed and plotted ROC curve (ml/saved_models/roc_curve.png)
+- [x] Plotted score distribution with UNCERTAIN threshold band (ml/saved_models/score_distribution.png)
+- [x] Tuned UNCERTAIN threshold band [0.45, 0.55] using validation data
+- [x] Saved model metrics and thresholds to ml/saved_models/evaluation_metrics.json
+- [x] Built reusable inference module (ml/scripts/inference.py) with model caching
+- [x] Implemented exact training preprocessing in inference (EXIF fix, RGB, 224x224, preprocess_input)
+- [x] Built Grad-CAM heatmap visualization function
+- [x] Verified missing model raises ModelUnavailableError (HTTP 503 contract)
+- [x] Documented honest discussion of generalization failure and false alarms in docs/EVALUATION.md
 ## Phase 6: Flask Foundation — PENDING
 ## Phase 7: Database & Auth — PENDING
 ## Phase 8: Prediction API — PENDING

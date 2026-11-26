@@ -104,6 +104,7 @@ def main():
     parser.add_argument("--epochs", type=int, default=15, help="Max epochs for Stage 1")
     parser.add_argument("--finetune_epochs", type=int, default=5, help="Epochs for Stage 2 fine-tuning")
     parser.add_argument("--enable_finetuning", action="store_true", help="Enable Stage 2 fine-tuning")
+    parser.add_argument("--max_batches", type=int, default=None, help="Optional limit on batches per epoch for fast verification")
     args = parser.parse_args()
 
     set_reproducibility()
@@ -127,6 +128,10 @@ def main():
     # 1. Load Data Pipelines
     print("\n[1/4] Loading and preparing tf.data pipelines...")
     train_ds, val_ds = load_train_val_datasets(data_dir)
+    if args.max_batches:
+        print(f"[i] Subsetting to {args.max_batches} batches for fast training verification...")
+        train_ds = train_ds.take(args.max_batches)
+        val_ds = val_ds.take(max(1, args.max_batches // 4))
 
     # 2. Build Model
     print("\n[2/4] Building MobileNetV2 with frozen base...")

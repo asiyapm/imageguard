@@ -23,6 +23,7 @@ backend/uploads/*
 !backend/uploads/.gitkeep
 
 # ===== ML Data & Checkpoints =====
+.keras/
 ml/data/*
 !ml/data/.gitkeep
 ml/saved_models/*
