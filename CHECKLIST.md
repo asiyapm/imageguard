@@ -1,0 +1,43 @@
+# ImageGuard — Phase Checklist
+
+## Phase 0: Environment Check
+- [x] Inspect workspace — empty, clean start
+- [x] Check OS — Windows 11 (NT 10.0.26200)
+- [x] Check Python versions — 3.14.5 (default), 3.13.4 (available)
+- [x] Verify TensorFlow/Python compatibility — TF 2.21 needs Py ≤3.13
+- [x] Select Python 3.13 for the project
+- [x] Check Node.js — v24.16.0
+- [x] Check npm — 11.13.0
+- [x] Check Git — 2.49.0
+- [x] Confirm no NVIDIA GPU — training on Colab/Kaggle
+- [x] Pin all versions in requirements files
+- [x] Create `.env.example` with placeholders only
+- [x] Create `.gitignore`
+
+## Phase 1: Architecture
+- [x] Functional requirements documented
+- [x] Non-functional requirements documented
+- [x] Folder structure created on disk
+- [x] DB schema designed (User, AnalysisHistory)
+- [x] API spec written (`docs/API.md`)
+- [x] ML pipeline designed
+- [x] Security design documented
+- [x] Risks & mitigations listed
+- [x] `docs/DECISIONS.md` created
+- [x] `docs/KNOWN_ISSUES.md` created
+- [x] `PROGRESS.md` created
+- [x] `CHECKLIST.md` created
+- [x] Git initialized and Phase 0+1 committed
+
+## Phase 2: ML Fundamentals — PENDING
+## Phase 3: Dataset — PENDING
+## Phase 4: Model — PENDING
+## Phase 5: Evaluation — PENDING
+## Phase 6: Flask Foundation — PENDING
+## Phase 7: Database & Auth — PENDING
+## Phase 8: Prediction API — PENDING
+## Phase 9: React Frontend — PENDING
+## Phase 10: Security Pass — PENDING
+## Phase 11: Full Testing — PENDING
+## Phase 12: Deployment Prep — PENDING
+## Phase 13: MCA Documentation — PENDING

@@ -1,0 +1,31 @@
+# ===== Flask & Extensions =====
+Flask==3.1.1
+Flask-SQLAlchemy==3.1.1
+Flask-Migrate==4.1.0
+Flask-Login==0.6.3
+Flask-Limiter==3.12
+Flask-CORS==5.0.1
+Flask-WTF==1.2.2
+
+# ===== Data & Validation =====
+marshmallow==3.26.1
+
+# ===== Security =====
+argon2-cffi==23.1.0
+python-dotenv==1.1.0
+
+# ===== ML / Inference =====
+tensorflow==2.21.0
+numpy>=1.26.0,<2.3
+Pillow>=10.0.0,<12.0
+scikit-learn>=1.5.0,<1.7
+
+# ===== Production Server =====
+waitress==3.0.2
+
+# ===== Testing =====
+pytest==8.3.5
+pytest-cov==6.1.1
+
+# ===== Audit =====
+pip-audit==2.9.0

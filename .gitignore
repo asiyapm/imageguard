@@ -1,0 +1,56 @@
+# ===== Python =====
+__pycache__/
+*.py[cod]
+*.egg-info/
+dist/
+build/
+*.egg
+.venv/
+venv/
+env/
+
+# ===== Environment & Secrets =====
+.env
+*.env.local
+
+# ===== Database =====
+*.db
+*.sqlite3
+instance/
+
+# ===== Uploads =====
+backend/uploads/*
+!backend/uploads/.gitkeep
+
+# ===== ML Data & Checkpoints =====
+ml/data/*
+!ml/data/.gitkeep
+ml/saved_models/*
+!ml/saved_models/.gitkeep
+ml/checkpoints/
+*.h5
+*.keras
+!ml/saved_models/imageguard_model.keras
+
+# ===== Node =====
+node_modules/
+frontend/dist/
+frontend/.env.local
+
+# ===== OS =====
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# ===== IDE =====
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# ===== Logs =====
+*.log
+
+# ===== Misc =====
+*.bak
+*.tmp
