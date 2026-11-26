@@ -45,7 +45,22 @@
 - Topics: AI/ML/DL, supervised learning, image classification, neural networks, CNNs, transfer learning, MobileNetV2, train/val/test, preprocessing, augmentation, epochs/batches/LR, overfitting, accuracy/precision/recall/F1, confusion matrix, inference.
 - Document: `docs/ML_FUNDAMENTALS.md`
 - Awaiting student confirmation of understanding before training.
-## Phase 3: Dataset — PENDING
+## Phase 3: Dataset ✅
+**Date:** 2026-11-26
+
+- Verified CIFAKE: MIT license, Kaggle source (jordan-bird), 120K images, 32×32 PNG.
+- Documented provenance, structure, composition, and known limitations.
+- Created `ml/scripts/download_cifake.py` — Kaggle API download script.
+- Created `ml/scripts/inspect_dataset.py` — quality inspection (dimensions, formats, corrupt files, sample grid).
+- Created `ml/scripts/data_pipeline.py` — tf.data pipeline with:
+  - 80/20 validation split from train (seed=42)
+  - Label flip (FAKE→1, REAL→0) for intuitive sigmoid output
+  - MobileNetV2 preprocessing ([-1, 1])
+  - Augmentation on training only (flip, rotate, zoom, brightness)
+  - Independent test set loader
+- Identified GenImage as independent test set for generalization.
+- Dataset documentation: `docs/DATASET.md`.
+- **Awaiting:** Student to download CIFAKE and run inspection.
 ## Phase 4: Model — PENDING
 ## Phase 5: Evaluation — PENDING
 ## Phase 6: Flask Foundation — PENDING

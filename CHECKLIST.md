@@ -47,7 +47,22 @@
 - [x] Inference pipeline explained
 - [x] Summary table for viva reference created
 - [ ] Student confirms understanding (exercises answered)
-## Phase 3: Dataset — PENDING
+## Phase 3: Dataset
+- [x] Verified CIFAKE official source (Kaggle, jordan-bird)
+- [x] Verified CIFAKE license (MIT)
+- [x] Documented dataset structure (train/test, REAL/FAKE)
+- [x] Created download script (ml/scripts/download_cifake.py)
+- [x] Created inspection script (ml/scripts/inspect_dataset.py)
+- [x] Created data pipeline module (ml/scripts/data_pipeline.py)
+- [x] Validation carved from train (20%, seed=42)
+- [x] Label mapping documented (REAL=0, FAKE=1)
+- [x] Augmentation: training only (flip, rotate, zoom, brightness)
+- [x] Identified independent test set (GenImage)
+- [x] CIFAKE limitations documented (32×32, single generator, CIFAR-10 categories)
+- [x] Dataset provenance recorded in docs/DATASET.md
+- [x] Large data excluded from git (.gitignore)
+- [ ] Student downloads CIFAKE and runs inspection script
+- [ ] Student prepares independent test set subset
 ## Phase 4: Model — PENDING
 ## Phase 5: Evaluation — PENDING
 ## Phase 6: Flask Foundation — PENDING
