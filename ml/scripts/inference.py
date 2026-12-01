@@ -247,13 +247,17 @@ class ImageGuardClassifier:
 
             with tf.GradientTape() as tape:
                 conv_outputs, base_output = grad_model(tensor)
-                # Pass through the classification head layers
+                # Pass through the classification head layers using pre-sigmoid logit
+                # so gradients never vanish when confidence approaches 0% or 100%.
                 x = self.model.get_layer("global_avg_pool")(base_output)
-                # Skip dropout during Grad-CAM inspection
-                prediction = self.model.get_layer("prediction_sigmoid")(x)
-                loss = prediction[:, 0]
+                pred_layer = self.model.get_layer("prediction_sigmoid")
+                kernel, bias = pred_layer.weights
+                logit = tf.matmul(x, kernel) + bias
+                prob = tf.sigmoid(logit[0, 0])
+                # Explain whichever class was predicted (FAKE => +logit, REAL => -logit)
+                loss = logit[:, 0] if float(prob) >= 0.5 else -logit[:, 0]
 
-            # Compute gradients of top predicted score w.r.t. feature map
+            # Compute gradients of predicted class score w.r.t. feature map
             grads = tape.gradient(loss, conv_outputs)
             pooled_grads = tf.reduce_mean(grads, axis=(0, 1, 2))
 
@@ -261,12 +265,22 @@ class ImageGuardClassifier:
             heatmap = conv_outputs @ pooled_grads[..., tf.newaxis]
             heatmap = tf.squeeze(heatmap)
 
-            # Relu on heatmap and normalize
-            heatmap = tf.maximum(heatmap, 0) / (tf.math.reduce_max(heatmap) + 1e-10)
-            heatmap_np = heatmap.numpy()
+            # ReLU + min-max normalization
+            heatmap = tf.maximum(heatmap, 0)
+            max_val = tf.math.reduce_max(heatmap)
+            if float(max_val) > 1e-10:
+                heatmap = heatmap / max_val
+            heatmap_np = np.clip(heatmap.numpy(), 0.0, 1.0)
 
-            # Resize heatmap to match image dimensions
-            heatmap_img = Image.fromarray(np.uint8(255 * heatmap_np)).resize(
+            # Apply thermal colormap (Deep Blue -> Cyan -> Yellow -> Red) in pure NumPy
+            r = np.clip(1.5 - np.abs(4.0 * heatmap_np - 3.0), 0.0, 1.0)
+            g = np.clip(1.5 - np.abs(4.0 * heatmap_np - 2.0), 0.0, 1.0)
+            b = np.clip(1.5 - np.abs(4.0 * heatmap_np - 1.0), 0.0, 1.0)
+            colored_map = np.stack([r, g, b], axis=-1)
+            colored_uint8 = np.uint8(255 * colored_map)
+
+            # Resize heatmap to match original image dimensions
+            heatmap_img = Image.fromarray(colored_uint8, mode="RGB").resize(
                 (pil_image.width, pil_image.height), Image.Resampling.BILINEAR
             )
             return np.array(heatmap_img)
