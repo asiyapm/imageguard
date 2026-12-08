@@ -97,7 +97,7 @@ export const UploadPage = () => {
           Image Forensic Scanner
         </Typography>
         <Typography variant="body2" sx={{ color: "text.secondary" }}>
-          Submit authentic or suspected AI-generated visuals for deep learning pattern analysis
+          Submit genuine or suspected face-swapped facial images for CNN forensic analysis
         </Typography>
       </Box>
 

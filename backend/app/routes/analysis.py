@@ -96,8 +96,12 @@ def predict_image():
     db.session.add(record)
     db.session.commit()
 
+    response_data = record.to_dict()
+    response_data["prediction_label"] = pred_result.get("prediction_label")
+    response_data["scope_disclaimer"] = pred_result.get("scope_disclaimer")
+
     return success_response(
-        data=record.to_dict(),
+        data=response_data,
         message="Analysis complete. This is an estimate, not proof of authenticity.",
         status_code=200,
     )

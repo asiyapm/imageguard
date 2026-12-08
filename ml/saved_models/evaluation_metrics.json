@@ -1,74 +1,58 @@
 {
   "model_file": "imageguard_model.keras",
-  "evaluation_timestamp": "2026-11-26",
+  "task": "face_swap_detection",
+  "dataset": "FF++ & Celeb-DF (Video-Disjoint Split)",
+  "evaluation_timestamp": "2026-12-08 20:53:04",
   "thresholds": {
-    "low": 0.45,
-    "high": 0.55,
+    "low": 0.35,
+    "high": 0.65,
     "tuning_details": {
       "sweep": [
         {
           "threshold_low": 0.45,
           "threshold_high": 0.55,
-          "uncertain_rate": 0.15,
-          "decided_accuracy": 0.8272
+          "uncertain_rate": 0.0579,
+          "decided_accuracy": 0.8049
         },
         {
           "threshold_low": 0.4,
           "threshold_high": 0.6,
-          "uncertain_rate": 0.2875,
-          "decided_accuracy": 0.8772
+          "uncertain_rate": 0.1145,
+          "decided_accuracy": 0.8234
         },
         {
           "threshold_low": 0.35,
           "threshold_high": 0.65,
-          "uncertain_rate": 0.4062,
-          "decided_accuracy": 0.9158
+          "uncertain_rate": 0.1894,
+          "decided_accuracy": 0.8395
         },
         {
           "threshold_low": 0.3,
           "threshold_high": 0.7,
-          "uncertain_rate": 0.5062,
-          "decided_accuracy": 0.9304
-        },
-        {
-          "threshold_low": 0.25,
-          "threshold_high": 0.75,
-          "uncertain_rate": 0.6594,
-          "decided_accuracy": 0.9541
+          "uncertain_rate": 0.2684,
+          "decided_accuracy": 0.8567
         }
       ],
       "selected": {
-        "low": 0.45,
-        "high": 0.55
+        "low": 0.35,
+        "high": 0.65
       }
     }
   },
-  "cifake_test_metrics": {
+  "test_metrics": {
     "threshold": 0.5,
-    "accuracy": 0.684375,
-    "precision": 0.7614678899082569,
-    "recall": 0.5253164556962026,
-    "f1": 0.6217228464419475,
+    "accuracy": 0.7808009782940997,
+    "precision": 0.8064085447263017,
+    "recall": 0.7388379204892966,
+    "f1": 0.7711458665815513,
     "confusion_matrix": {
-      "tn": 136,
-      "fp": 26,
-      "fn": 75,
-      "tp": 83
+      "tn": 1346,
+      "fp": 290,
+      "fn": 427,
+      "tp": 1208
     },
-    "auc": 0.794967963744335
+    "auc": 0.8593844163806704
   },
-  "independent_test_metrics": {
-    "threshold": 0.5,
-    "accuracy": 0.23,
-    "precision": 0.06451612903225806,
-    "recall": 0.04,
-    "f1": 0.04938271604938271,
-    "confusion_matrix": {
-      "tn": 21,
-      "fp": 29,
-      "fn": 48,
-      "tp": 2
-    },
-    "auc": 0.05360000000000001
-  }
+  "decided_accuracy": 0.8315,
+  "uncertain_rate": 0.1874
 }

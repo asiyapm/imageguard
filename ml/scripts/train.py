@@ -1,17 +1,15 @@
 """
-train.py — Training Script for ImageGuard MobileNetV2 Classifier.
+train.py — Training Script for ImageGuard MobileNetV2 Face-Swap Classifier.
 
-Runs transfer learning training on the CIFAKE dataset:
-- Stage 1: Feature Extraction (Frozen MobileNetV2 Base, trains Head)
-- Optional Stage 2: Fine-tuning top 20 layers with small learning rate
+Runs two-stage transfer learning on Genuine (REAL) vs Face-Swapped (FAKE) images:
+- Stage 1: Feature Extraction (Frozen MobileNetV2 Base, trains classification head)
+- Stage 2: Fine-Tuning (Unfreezes top N non-BatchNorm layers with low learning rate)
 - Callbacks: ModelCheckpoint, EarlyStopping, ReduceLROnPlateau
 - Artifacts saved:
     - ml/saved_models/imageguard_model.keras (best model weights)
     - ml/saved_models/training_curves.png (loss, accuracy, precision, recall)
     - ml/saved_models/training_history.json (numerical epoch metrics)
     - ml/saved_models/model_config.json (provenance & preprocessing metadata)
-
-Can be executed locally (CPU) or on Google Colab / Kaggle (GPU).
 """
 
 import os
@@ -21,7 +19,7 @@ import random
 import argparse
 from pathlib import Path
 
-# Fixed seed for reproducibility across all random sources
+# Fixed seed for reproducibility
 SEED = 42
 os.environ["PYTHONHASHSEED"] = str(SEED)
 random.seed(SEED)
@@ -32,12 +30,10 @@ np.random.seed(SEED)
 import tensorflow as tf
 tf.random.set_seed(SEED)
 
-# Non-interactive matplotlib backend for headless execution
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-# Ensure local script imports work
 current_dir = Path(__file__).resolve().parent
 sys.path.insert(0, str(current_dir))
 
@@ -46,13 +42,12 @@ from data_pipeline import (
     load_train_val_datasets,
     get_preprocessing_config,
     IMG_SIZE,
-    BATCH_SIZE,
 )
 
 
 def set_reproducibility():
-    """Configures deterministic execution where possible."""
-    os.environ["TF_DETERMINISTIC_OPS"] = "1"
+    """Seeds are configured at module level; keep fast oneDNN kernels enabled on CPU."""
+    pass
 
 
 def plot_and_save_curves(history_dict: dict, output_path: Path):
@@ -60,13 +55,13 @@ def plot_and_save_curves(history_dict: dict, output_path: Path):
     epochs_range = range(1, len(history_dict["loss"]) + 1)
 
     fig, axes = plt.subplots(2, 2, figsize=(14, 10))
-    fig.suptitle("ImageGuard — MobileNetV2 Training History", fontsize=16, fontweight="bold")
+    fig.suptitle("ImageGuard — Face-Swap Detector Training History", fontsize=16, fontweight="bold")
 
     metrics_map = [
         ("loss", "Loss", axes[0, 0]),
         ("accuracy", "Binary Accuracy", axes[0, 1]),
-        ("precision", "Precision (Fake)", axes[1, 0]),
-        ("recall", "Recall (Fake)", axes[1, 1]),
+        ("precision", "Precision (Face-Swapped)", axes[1, 0]),
+        ("recall", "Recall (Face-Swapped)", axes[1, 1]),
     ]
 
     for key, title, ax in metrics_map:
@@ -88,12 +83,12 @@ def plot_and_save_curves(history_dict: dict, output_path: Path):
 
 
 def main():
-    parser = argparse.ArgumentParser(description="Train ImageGuard Classifier")
+    parser = argparse.ArgumentParser(description="Train ImageGuard Face-Swap Classifier")
     parser.add_argument(
         "--data_dir",
         type=str,
-        default=str(current_dir.parent / "data" / "cifake"),
-        help="Path to CIFAKE root folder (containing train/ and test/)",
+        default=str(current_dir.parent / "data" / "faceswap"),
+        help="Path to face-swap dataset root (containing train/, val/, test/)",
     )
     parser.add_argument(
         "--output_dir",
@@ -101,10 +96,12 @@ def main():
         default=str(current_dir.parent / "saved_models"),
         help="Output folder to store saved model and metrics",
     )
-    parser.add_argument("--epochs", type=int, default=15, help="Max epochs for Stage 1")
-    parser.add_argument("--finetune_epochs", type=int, default=5, help="Epochs for Stage 2 fine-tuning")
+    parser.add_argument("--epochs", type=int, default=4, help="Epochs for Stage 1 (head only)")
+    parser.add_argument("--finetune_epochs", type=int, default=4, help="Epochs for Stage 2 fine-tuning")
+    parser.add_argument("--unfreeze_layers", type=int, default=40, help="Top base layers to unfreeze in Stage 2")
     parser.add_argument("--enable_finetuning", action="store_true", help="Enable Stage 2 fine-tuning")
-    parser.add_argument("--max_batches", type=int, default=None, help="Optional limit on batches per epoch for fast verification")
+    parser.add_argument("--max_batches", type=int, default=None, help="Optional limit on train batches per epoch")
+    parser.add_argument("--val_max_batches", type=int, default=None, help="Optional limit on validation batches")
     args = parser.parse_args()
 
     set_reproducibility()
@@ -114,7 +111,7 @@ def main():
     output_dir.mkdir(parents=True, exist_ok=True)
 
     print("=" * 60)
-    print("IMAGEGUARD — MOBILENETV2 TRAINING PIPELINE")
+    print("IMAGEGUARD — FACE-SWAP DETECTION TRAINING PIPELINE")
     print(f"TensorFlow Version: {tf.__version__}")
     print(f"GPU Available: {bool(tf.config.list_physical_devices('GPU'))}")
     print(f"Data Directory: {data_dir}")
@@ -125,25 +122,23 @@ def main():
         print(f"[✗] Error: Training data not found at {data_dir / 'train'}")
         sys.exit(1)
 
-    # 1. Load Data Pipelines
-    print("\n[1/4] Loading and preparing tf.data pipelines...")
+    print("\n[1/4] Loading genuine vs face-swapped tf.data pipelines...")
     train_ds, val_ds = load_train_val_datasets(data_dir)
     if args.max_batches:
-        print(f"[i] Subsetting to {args.max_batches} batches for fast training verification...")
+        print(f"[i] Limiting train dataset to {args.max_batches} batches per epoch...")
         train_ds = train_ds.take(args.max_batches)
-        val_ds = val_ds.take(max(1, args.max_batches // 4))
+    if args.val_max_batches:
+        val_ds = val_ds.take(args.val_max_batches)
 
-    # 2. Build Model
     print("\n[2/4] Building MobileNetV2 with frozen base...")
-    model = build_model(input_shape=(IMG_SIZE[0], IMG_SIZE[1], 3), dropout_rate=0.5, learning_rate=1e-3)
+    model = build_model(input_shape=(IMG_SIZE[0], IMG_SIZE[1], 3), dropout_rate=0.4, learning_rate=1e-3)
     model.summary()
 
-    # 3. Callbacks
     best_model_path = output_dir / "imageguard_model.keras"
     callbacks = [
         tf.keras.callbacks.EarlyStopping(
             monitor="val_loss",
-            patience=5,
+            patience=3,
             restore_best_weights=True,
             verbose=1,
         ),
@@ -155,15 +150,14 @@ def main():
         ),
         tf.keras.callbacks.ReduceLROnPlateau(
             monitor="val_loss",
-            factor=0.2,
+            factor=0.3,
             patience=2,
             min_lr=1e-6,
             verbose=1,
         ),
     ]
 
-    # 4. Stage 1: Feature Extraction
-    print(f"\n[3/4] Starting Stage 1 Training (Frozen Base, Max {args.epochs} epochs)...")
+    print(f"\n[3/4] Starting Stage 1 Training (Frozen Base, {args.epochs} epochs)...")
     history_stage1 = model.fit(
         train_ds,
         validation_data=val_ds,
@@ -174,10 +168,13 @@ def main():
 
     combined_history = {k: [float(v) for v in vals] for k, vals in history_stage1.history.items()}
 
-    # Optional Stage 2: Fine-Tuning
     if args.enable_finetuning:
-        print(f"\n[Optional] Starting Stage 2 Fine-Tuning ({args.finetune_epochs} epochs)...")
-        model = unfreeze_for_finetuning(model, unfreeze_layers=20, finetune_learning_rate=1e-5)
+        print(f"\n[Stage 2] Fine-tuning top {args.unfreeze_layers} layers ({args.finetune_epochs} epochs)...")
+        model = unfreeze_for_finetuning(
+            model,
+            unfreeze_layers=args.unfreeze_layers,
+            finetune_learning_rate=3e-5,
+        )
         initial_epoch = len(history_stage1.history["loss"])
         history_stage2 = model.fit(
             train_ds,
@@ -193,7 +190,6 @@ def main():
             else:
                 combined_history[k] = [float(v) for v in vals]
 
-    # 5. Save History & Visualizations
     print("\n[4/4] Saving training artifacts...")
     history_file = output_dir / "training_history.json"
     with open(history_file, "w", encoding="utf-8") as f:
@@ -203,13 +199,12 @@ def main():
     curves_file = output_dir / "training_curves.png"
     plot_and_save_curves(combined_history, curves_file)
 
-    # Save Preprocessing & Model Configuration
     config = get_preprocessing_config()
     config["architecture"] = {
         "base_model": "MobileNetV2",
         "weights": "imagenet",
         "pooling": "GlobalAveragePooling2D",
-        "dropout_rate": 0.5,
+        "dropout_rate": 0.4,
         "output_activation": "sigmoid",
         "loss": "BinaryCrossentropy",
     }

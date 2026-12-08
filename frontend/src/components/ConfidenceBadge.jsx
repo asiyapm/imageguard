@@ -5,12 +5,12 @@ import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 
 export const ConfidenceBadge = ({ prediction, confidence }) => {
-  const isReal = prediction === "REAL";
-  const isFake = prediction === "FAKE";
+  const isReal = prediction === "REAL" || prediction === "GENUINE PHOTO";
+  const isFake = prediction === "FAKE" || prediction === "FACE-SWAPPED PHOTO";
   const isUncertain = prediction === "UNCERTAIN";
 
   const color = isReal ? "success" : isFake ? "error" : "warning";
-  const label = isReal ? "AUTHENTIC PHOTO" : isFake ? "SYNTHETIC AI" : "UNCERTAIN";
+  const label = isReal ? "GENUINE PHOTO" : isFake ? "FACE-SWAPPED PHOTO" : "UNCERTAIN";
   const icon = isReal ? (
     <CheckCircleOutlineIcon />
   ) : isFake ? (

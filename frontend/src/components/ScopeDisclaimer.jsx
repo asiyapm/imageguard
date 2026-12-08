@@ -19,8 +19,9 @@ export const ScopeDisclaimer = ({ sx = {} }) => {
         SYSTEM SCOPE & METHODOLOGY NOTICE
       </AlertTitle>
       <Typography variant="body2" sx={{ color: "text.secondary", fontSize: 13, lineHeight: 1.5 }}>
-        The model detects statistical patterns learned from its training data. It is an estimate, not proof of
-        authenticity. It targets AI-generated synthetic images, not face-swap video deepfakes.
+        The model detects facial manipulation patterns learned from genuine and face-swapped training images. It is a
+        probabilistic estimate, not definitive proof of authenticity. It analyzes still facial photographs for face-swap
+        tampering, not full-motion video streams.
       </Typography>
     </Alert>
   );

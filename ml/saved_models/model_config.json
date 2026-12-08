@@ -1,4 +1,5 @@
 {
+  "task": "face_swap_detection",
   "img_height": 224,
   "img_width": 224,
   "batch_size": 32,
@@ -12,23 +13,28 @@
     "REAL": 0,
     "FAKE": 1
   },
+  "display_labels": {
+    "REAL": "GENUINE PHOTO",
+    "FAKE": "FACE-SWAPPED PHOTO",
+    "UNCERTAIN": "UNCERTAIN"
+  },
   "preprocessing": "mobilenet_v2",
   "augmentation": {
     "horizontal_flip": true,
-    "rotation": 0.04,
+    "rotation": 0.05,
     "zoom": 0.1,
-    "brightness": 0.2
+    "contrast": 0.1
   },
   "architecture": {
     "base_model": "MobileNetV2",
     "weights": "imagenet",
     "pooling": "GlobalAveragePooling2D",
-    "dropout_rate": 0.5,
+    "dropout_rate": 0.4,
     "output_activation": "sigmoid",
     "loss": "BinaryCrossentropy"
   },
   "thresholds": {
-    "low": 0.45,
-    "high": 0.55
+    "low": 0.35,
+    "high": 0.65
   }
 }

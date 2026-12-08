@@ -321,3 +321,71 @@ def test_serve_image_owner_and_forbidden(authenticated_client, second_client, cr
     # Non-existent -> 404
     r_none = authenticated_client.get("/api/analysis/image/non_existent.jpg")
     assert r_none.status_code == 404
+
+
+def test_predict_genuine_and_faceswap_real_samples(authenticated_client):
+    """Tests end-to-end prediction, Grad-CAM, and disclaimer on real genuine & face-swapped test images."""
+    test_real_dir = Path("ml/data/faceswap/test/REAL")
+    test_fake_dir = Path("ml/data/faceswap/test/FAKE")
+    if not test_real_dir.is_dir() or not test_fake_dir.is_dir():
+        pytest.skip("Face-swap test dataset not present")
+
+    real_sample = next(test_real_dir.glob("*.jpg"))
+    fake_sample = next(test_fake_dir.glob("*.jpg"))
+
+    # 1. Test genuine face upload
+    with open(real_sample, "rb") as f:
+        r_real = authenticated_client.post(
+            "/api/analysis/predict",
+            data={"image": (io.BytesIO(f.read()), real_sample.name, "image/jpeg")},
+            content_type="multipart/form-data",
+        )
+    assert r_real.status_code == 200
+    d_real = r_real.get_json()["data"]
+    assert d_real["prediction"] in ["REAL", "FAKE", "UNCERTAIN"]
+    assert d_real["prediction_label"] in ["GENUINE PHOTO", "FACE-SWAPPED PHOTO", "UNCERTAIN"]
+    assert "face-swap tampering" in d_real["scope_disclaimer"].lower()
+    assert d_real["gradcam_path"] is not None
+
+    # Verify Grad-CAM image is accessible and non-empty
+    r_cam = authenticated_client.get(f"/api/analysis/image/{d_real['gradcam_path']}")
+    assert r_cam.status_code == 200
+    assert len(r_cam.data) > 2000
+
+    # 2. Test face-swapped upload
+    with open(fake_sample, "rb") as f:
+        r_fake = authenticated_client.post(
+            "/api/analysis/predict",
+            data={"image": (io.BytesIO(f.read()), fake_sample.name, "image/jpeg")},
+            content_type="multipart/form-data",
+        )
+    assert r_fake.status_code == 200
+    d_fake = r_fake.get_json()["data"]
+    assert d_fake["prediction"] in ["REAL", "FAKE", "UNCERTAIN"]
+    assert d_fake["prediction_label"] in ["GENUINE PHOTO", "FACE-SWAPPED PHOTO", "UNCERTAIN"]
+    assert 0.0 <= d_fake["confidence"] <= 1.0
+
+
+def test_predict_unclear_noise_image(authenticated_client):
+    """Verifies graceful prediction & Grad-CAM output on a blurry/unclear synthetic image."""
+    from PIL import Image, ImageFilter
+    import numpy as np
+
+    # Create a blurred, ambiguous low-detail portrait-like blob
+    rng = np.random.default_rng(42)
+    arr = rng.integers(80, 160, size=(224, 224, 3), dtype=np.uint8)
+    img = Image.fromarray(arr).filter(ImageFilter.GaussianBlur(radius=6))
+    buf = io.BytesIO()
+    img.save(buf, format="JPEG")
+    buf.seek(0)
+
+    r = authenticated_client.post(
+        "/api/analysis/predict",
+        data={"image": (buf, "unclear_blur.jpg", "image/jpeg")},
+        content_type="multipart/form-data",
+    )
+    assert r.status_code == 200
+    d = r.get_json()["data"]
+    assert d["prediction"] in ["REAL", "FAKE", "UNCERTAIN"]
+    assert d["prediction_label"] in ["GENUINE PHOTO", "FACE-SWAPPED PHOTO", "UNCERTAIN"]
+    assert 0.0 <= d["confidence"] <= 1.0

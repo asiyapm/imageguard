@@ -56,8 +56,8 @@ export const DashboardPage = () => {
   }
 
   const chartData = [
-    { name: "Authentic Real", value: data?.real_count || 0, color: "#00e676" },
-    { name: "Synthetic AI", value: data?.fake_count || 0, color: "#ff1744" },
+    { name: "Genuine Photo", value: data?.real_count || 0, color: "#00e676" },
+    { name: "Face-Swapped Photo", value: data?.fake_count || 0, color: "#ff1744" },
     { name: "Uncertain", value: data?.uncertain_count || 0, color: "#ffab00" },
   ];
 
@@ -118,7 +118,7 @@ export const DashboardPage = () => {
                   {data?.real_count || 0}
                 </Typography>
                 <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                  Authentic Photos
+                  Genuine Photos
                 </Typography>
               </Box>
             </CardContent>
@@ -134,7 +134,7 @@ export const DashboardPage = () => {
                   {data?.fake_count || 0}
                 </Typography>
                 <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                  Synthetic AI Images
+                  Face-Swapped Photos
                 </Typography>
               </Box>
             </CardContent>
@@ -167,7 +167,7 @@ export const DashboardPage = () => {
               Classification Breakdown
             </Typography>
             <Typography variant="caption" sx={{ color: "text.secondary", display: "block", mb: 2 }}>
-              Proportion of authentic vs AI vs indeterminate predictions
+              Proportion of genuine vs face-swapped vs uncertain predictions
             </Typography>
 
             {hasData ? (

@@ -57,6 +57,7 @@ class ImageGuardClassifier:
         self.config_path = Path(config_path) if config_path else self.model_path.parent / "model_config.json"
         
         self.model: Optional[tf.keras.Model] = None
+        self.model_mtime: Optional[float] = None
         self.threshold_low = DEFAULT_THRESHOLD_LOW
         self.threshold_high = DEFAULT_THRESHOLD_HIGH
         self.target_size = (224, 224)
@@ -94,9 +95,11 @@ class ImageGuardClassifier:
         try:
             print(f"[i] Loading ImageGuard model from: {self.model_path}")
             self.model = tf.keras.models.load_model(str(self.model_path))
+            self.model_mtime = self.model_path.stat().st_mtime
             print("[✓] Model loaded and ready for inference.")
         except Exception as e:
             self.model = None
+            self.model_mtime = None
             raise ModelUnavailableError(f"Failed to load model file at {self.model_path}: {e}")
 
     @property
@@ -191,24 +194,28 @@ class ImageGuardClassifier:
         # Three-tier classification
         if raw_score < self.threshold_low:
             prediction = "REAL"
+            prediction_label = "GENUINE PHOTO"
             confidence = round(1.0 - raw_score, 4)
         elif raw_score > self.threshold_high:
             prediction = "FAKE"
+            prediction_label = "FACE-SWAPPED PHOTO"
             confidence = round(raw_score, 4)
         else:
             prediction = "UNCERTAIN"
+            prediction_label = "UNCERTAIN"
             # Distance from certainty: 1.0 when exactly at 0.5 (most ambiguous)
             confidence = round(1.0 - 2.0 * abs(raw_score - 0.5), 4)
 
         return {
             "prediction": prediction,
+            "prediction_label": prediction_label,
             "confidence": confidence,
             "raw_score": round(raw_score, 4),
             "metadata": metadata,
             "scope_disclaimer": (
-                "The model detects patterns learned from its training data. "
-                "It is an estimate, not proof of authenticity. "
-                "It targets AI-generated images, not face-swap video deepfakes."
+                "The model detects facial manipulation patterns learned from genuine and face-swapped "
+                "training images. It is a probabilistic estimate, not definitive proof of authenticity. "
+                "It analyzes still facial photographs for face-swap tampering, not full-motion video streams."
             ),
         }
 
@@ -226,7 +233,13 @@ class ImageGuardClassifier:
         else:
             pil_image = image_input
 
-        tensor, _ = self.preprocess_image(pil_image)
+        # Ensure output heatmap matches EXIF-corrected orientation shown to users
+        try:
+            display_image = ImageOps.exif_transpose(pil_image)
+        except Exception:
+            display_image = pil_image
+
+        tensor, _ = self.preprocess_image(display_image)
 
         try:
             # Locate the MobileNetV2 base and its last convolutional layer
@@ -272,16 +285,17 @@ class ImageGuardClassifier:
                 heatmap = heatmap / max_val
             heatmap_np = np.clip(heatmap.numpy(), 0.0, 1.0)
 
-            # Apply thermal colormap (Deep Blue -> Cyan -> Yellow -> Red) in pure NumPy
-            r = np.clip(1.5 - np.abs(4.0 * heatmap_np - 3.0), 0.0, 1.0)
-            g = np.clip(1.5 - np.abs(4.0 * heatmap_np - 2.0), 0.0, 1.0)
-            b = np.clip(1.5 - np.abs(4.0 * heatmap_np - 1.0), 0.0, 1.0)
+            # Apply clean black-to-thermal colormap (0.0 -> black background so
+            # screen-blend overlays do not wash out unactivated areas; hotspots glow cyan -> yellow -> red)
+            r = np.clip((heatmap_np - 0.35) / 0.45, 0.0, 1.0)
+            g = np.clip(1.0 - np.abs(heatmap_np - 0.55) / 0.35, 0.0, 1.0) * np.clip(heatmap_np / 0.25, 0.0, 1.0)
+            b = np.clip(1.0 - np.abs(heatmap_np - 0.22) / 0.22, 0.0, 1.0) * np.clip(heatmap_np / 0.08, 0.0, 1.0)
             colored_map = np.stack([r, g, b], axis=-1)
             colored_uint8 = np.uint8(255 * colored_map)
 
-            # Resize heatmap to match original image dimensions
-            heatmap_img = Image.fromarray(colored_uint8, mode="RGB").resize(
-                (pil_image.width, pil_image.height), Image.Resampling.BILINEAR
+            # Resize heatmap to match EXIF-corrected image dimensions
+            heatmap_img = Image.fromarray(colored_uint8).resize(
+                (display_image.width, display_image.height), Image.Resampling.BILINEAR
             )
             return np.array(heatmap_img)
         except Exception as e:
@@ -294,8 +308,15 @@ _classifier_instance: Optional[ImageGuardClassifier] = None
 
 
 def get_classifier(model_path: Optional[str | Path] = None) -> ImageGuardClassifier:
-    """Returns or initializes the application-wide ImageGuardClassifier singleton."""
+    """Returns cached ImageGuardClassifier singleton, reloading only when path or file mtime changes."""
     global _classifier_instance
-    if _classifier_instance is None or model_path is not None:
-        _classifier_instance = ImageGuardClassifier(model_path=model_path)
+    target_path = Path(model_path) if model_path is not None else ImageGuardClassifier._default_model_path()
+    current_mtime = target_path.stat().st_mtime if target_path.is_file() else None
+
+    if (
+        _classifier_instance is None
+        or _classifier_instance.model_path != target_path
+        or _classifier_instance.model_mtime != current_mtime
+    ):
+        _classifier_instance = ImageGuardClassifier(model_path=target_path)
     return _classifier_instance

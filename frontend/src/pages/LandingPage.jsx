@@ -36,7 +36,7 @@ export const LandingPage = () => {
         <Container maxWidth="lg" sx={{ textAlign: "center" }}>
           <Chip
             icon={<SecurityIcon sx={{ fontSize: 16 }} />}
-            label="DEEP LEARNING SYNTHETIC IMAGE DETECTION"
+            label="AI-BASED FACE SWAP DETECTION SYSTEM"
             color="primary"
             variant="outlined"
             sx={{ fontWeight: 700, letterSpacing: "0.08em", mb: 3 }}
@@ -69,8 +69,8 @@ export const LandingPage = () => {
               mb: 4,
             }}
           >
-            ImageGuard inspects subtle generative artifacts and pixel distributions using fine-tuned MobileNetV2
-            transfer learning, delivering calibrated REAL, FAKE, and UNCERTAIN forensic estimates with Grad-CAM explainability.
+            ImageGuard inspects facial manipulation artifacts and pixel inconsistencies using fine-tuned MobileNetV2
+            transfer learning, delivering calibrated GENUINE PHOTO, FACE-SWAPPED PHOTO, and UNCERTAIN forensic estimates with Grad-CAM explainability.
           </Typography>
 
           <Stack direction={{ xs: "column", sm: "row" }} spacing={2} justifyContent="center" sx={{ mb: 6 }}>
@@ -140,7 +140,7 @@ export const LandingPage = () => {
                 </Typography>
                 <Typography variant="body2" sx={{ color: "text.secondary", lineHeight: 1.6 }}>
                   Gradient-weighted Class Activation Mapping computes feature gradients w.r.t the terminal conv layer,
-                  pinpointing the spatial image coordinates that triggered synthetic detection.
+                  pinpointing the spatial facial regions that triggered face-swap detection.
                 </Typography>
               </CardContent>
             </Card>
