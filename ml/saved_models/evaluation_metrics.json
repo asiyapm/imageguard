@@ -2,7 +2,7 @@
   "model_file": "imageguard_model.keras",
   "task": "face_swap_detection",
   "dataset": "FF++ & Celeb-DF (Video-Disjoint Split)",
-  "evaluation_timestamp": "2026-12-08 20:53:04",
+  "evaluation_timestamp": "2026-12-17 18:57:28",
   "thresholds": {
     "low": 0.35,
     "high": 0.65,
@@ -11,26 +11,26 @@
         {
           "threshold_low": 0.45,
           "threshold_high": 0.55,
-          "uncertain_rate": 0.0579,
-          "decided_accuracy": 0.8049
+          "uncertain_rate": 0.0486,
+          "decided_accuracy": 0.818
         },
         {
           "threshold_low": 0.4,
           "threshold_high": 0.6,
-          "uncertain_rate": 0.1145,
-          "decided_accuracy": 0.8234
+          "uncertain_rate": 0.097,
+          "decided_accuracy": 0.8314
         },
         {
           "threshold_low": 0.35,
           "threshold_high": 0.65,
-          "uncertain_rate": 0.1894,
-          "decided_accuracy": 0.8395
+          "uncertain_rate": 0.149,
+          "decided_accuracy": 0.844
         },
         {
           "threshold_low": 0.3,
           "threshold_high": 0.7,
-          "uncertain_rate": 0.2684,
-          "decided_accuracy": 0.8567
+          "uncertain_rate": 0.2072,
+          "decided_accuracy": 0.8597
         }
       ],
       "selected": {
@@ -41,18 +41,18 @@
   },
   "test_metrics": {
     "threshold": 0.5,
-    "accuracy": 0.7808009782940997,
-    "precision": 0.8064085447263017,
-    "recall": 0.7388379204892966,
-    "f1": 0.7711458665815513,
+    "accuracy": 0.8260470804035464,
+    "precision": 0.806674338319908,
+    "recall": 0.8574923547400611,
+    "f1": 0.8313074414467833,
     "confusion_matrix": {
-      "tn": 1346,
-      "fp": 290,
-      "fn": 427,
-      "tp": 1208
+      "tn": 1300,
+      "fp": 336,
+      "fn": 233,
+      "tp": 1402
     },
-    "auc": 0.8593844163806704
+    "auc": 0.9101743642657933
   },
-  "decided_accuracy": 0.8315,
-  "uncertain_rate": 0.1874
+  "decided_accuracy": 0.8683,
+  "uncertain_rate": 0.1318
 }
