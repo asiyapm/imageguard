@@ -35,6 +35,11 @@ from PIL import Image, ImageOps
 import tensorflow as tf
 from tensorflow.keras.applications.mobilenet_v2 import preprocess_input
 
+try:
+    import cv2
+except ImportError:
+    cv2 = None
+
 
 # ─── Default Thresholds (refined on validation set in Phase 5) ─────────────
 DEFAULT_THRESHOLD_LOW = 0.35   # Below this => REAL
@@ -61,9 +66,61 @@ class ImageGuardClassifier:
         self.threshold_low = DEFAULT_THRESHOLD_LOW
         self.threshold_high = DEFAULT_THRESHOLD_HIGH
         self.target_size = (224, 224)
+        self._face_cascade = self._init_face_cascade()
         
         self._load_config()
         self._load_model()
+
+    @staticmethod
+    def _init_face_cascade():
+        """Initializes OpenCV Haar cascade for optional padded face-ROI cropping."""
+        if cv2 is None:
+            return None
+        cascade_path = Path(cv2.data.haarcascades) / "haarcascade_frontalface_default.xml"
+        if not cascade_path.is_file():
+            return None
+        cascade = cv2.CascadeClassifier(str(cascade_path))
+        return None if cascade.empty() else cascade
+
+    def _detect_face_roi(self, pil_rgb: Image.Image, margin: float = 0.35) -> Optional[Tuple[int, int, int, int]]:
+        """Detects the largest face and returns a padded square crop box (x1, y1, x2, y2)
+        matching MTCNN-style framing. Returns None if no face is found or the image is already
+        tightly cropped to the face (>=75% area).
+        """
+        if self._face_cascade is None:
+            return None
+        w_img, h_img = pil_rgb.size
+        if w_img < 64 or h_img < 64:
+            return None
+
+        gray = cv2.cvtColor(np.array(pil_rgb), cv2.COLOR_RGB2GRAY)
+        gray = cv2.equalizeHist(gray)
+        min_side = max(36, int(min(w_img, h_img) * 0.10))
+        faces = self._face_cascade.detectMultiScale(
+            gray,
+            scaleFactor=1.1,
+            minNeighbors=5,
+            minSize=(min_side, min_side),
+        )
+        if len(faces) == 0:
+            return None
+
+        # Pick largest detected face bounding box
+        x, y, w, h = max(faces, key=lambda b: int(b[2]) * int(b[3]))
+        side = int(max(w, h) * (1.0 + 2.0 * margin))
+        cx, cy = x + w // 2, y + h // 2
+        x1 = max(0, cx - side // 2)
+        y1 = max(0, cy - side // 2)
+        x2 = min(w_img, x1 + side)
+        y2 = min(h_img, y1 + side)
+        # Re-adjust origin if clipped against right/bottom edge
+        x1 = max(0, x2 - side)
+        y1 = max(0, y2 - side)
+
+        crop_area = (x2 - x1) * (y2 - y1)
+        if crop_area >= 0.75 * (w_img * h_img):
+            return None
+        return (int(x1), int(y1), int(x2), int(y2))
 
     @staticmethod
     def _default_model_path() -> Path:
@@ -120,58 +177,58 @@ class ImageGuardClassifier:
         1. Corrects EXIF orientation
         2. Converts to RGB (handles RGBA, Grayscale, CMYK, Palette)
         3. Extracts forensic metadata
-        4. Resizes to (224, 224) using high-quality Lanczos resampling
-        5. Scales pixels via MobileNetV2 preprocess_input to [-1.0, 1.0]
+        4. Crops to padded primary face ROI if portrait/wide shot (matches MTCNN training)
+        5. Resizes to (224, 224) using high-quality Lanczos resampling
+        6. Scales pixels via MobileNetV2 preprocess_input to [-1.0, 1.0]
 
         Returns:
             (preprocessed_batch_tensor, metadata_dict)
         """
-        # Extract metadata prior to destructive transforms
-        metadata = {
-            "format": pil_image.format or "JPEG",
-            "dimensions": [pil_image.width, pil_image.height],
-            "mode": pil_image.mode,
-            "has_exif": bool(pil_image.getexif()),
-        }
-
-        # 1. EXIF orientation correction
+        # 1. EXIF orientation correction first so metadata & coordinates match displayed orientation
+        orig_format = pil_image.format or "JPEG"
+        orig_mode = pil_image.mode
+        has_exif = bool(pil_image.getexif())
         try:
             pil_image = ImageOps.exif_transpose(pil_image)
         except Exception:
             pass  # Fall back to original if EXIF is malformed
 
+        metadata = {
+            "format": orig_format,
+            "dimensions": [pil_image.width, pil_image.height],
+            "mode": orig_mode,
+            "has_exif": has_exif,
+            "face_roi": None,
+        }
+
         # 2. Convert to RGB
         if pil_image.mode != "RGB":
             pil_image = pil_image.convert("RGB")
 
-        # 3. Resize to MobileNetV2 input dimensions
-        resized = pil_image.resize(self.target_size, Image.Resampling.LANCZOS)
+        # 3. Detect & crop padded face ROI when image is wider/full-body than training crops
+        roi = self._detect_face_roi(pil_image)
+        if roi is not None:
+            metadata["face_roi"] = list(roi)
+            target_img = pil_image.crop(roi)
+        else:
+            target_img = pil_image
 
-        # 4. Convert to float numpy array [0, 255]
+        # 4. Resize to MobileNetV2 input dimensions
+        resized = target_img.resize(self.target_size, Image.Resampling.LANCZOS)
+
+        # 5. Convert to float numpy array [0, 255]
         img_array = np.array(resized, dtype=np.float32)
 
-        # 5. Expand batch dimension: (224, 224, 3) -> (1, 224, 224, 3)
+        # 6. Expand batch dimension: (224, 224, 3) -> (1, 224, 224, 3)
         img_batch = np.expand_dims(img_array, axis=0)
 
-        # 6. Apply identical scaling as training: pixels mapped to [-1.0, 1.0]
+        # 7. Apply identical scaling as training: pixels mapped to [-1.0, 1.0]
         preprocessed = preprocess_input(img_batch)
 
         return preprocessed, metadata
 
     def predict(self, image_input: Image.Image | bytes | io.BytesIO) -> Dict[str, Any]:
-        """Runs inference on a single image.
-
-        Args:
-            image_input: PIL Image, raw image bytes, or BytesIO buffer.
-
-        Returns:
-            Dictionary containing:
-                - prediction: 'REAL', 'FAKE', or 'UNCERTAIN'
-                - confidence: float score between 0.0 and 1.0
-                - raw_score: float sigmoid output P(FAKE)
-                - metadata: format, dimensions, mode, exif
-                - scope_disclaimer: official scope statement
-        """
+        """Runs inference on a single image with horizontal-flip Test-Time Augmentation (TTA)."""
         self.ensure_ready()
 
         # Handle different input types safely
@@ -187,9 +244,11 @@ class ImageGuardClassifier:
         # Preprocess
         tensor, metadata = self.preprocess_image(pil_image)
 
-        # Forward pass
-        raw_pred = self.model.predict(tensor, verbose=0)
-        raw_score = float(raw_pred[0][0])
+        # Test-Time Augmentation: batch original + horizontally flipped crop in one pass
+        flipped_tensor = tensor[:, :, ::-1, :]
+        tta_batch = np.concatenate([tensor, flipped_tensor], axis=0)
+        raw_preds = self.model.predict(tta_batch, verbose=0)
+        raw_score = float(np.mean(raw_preds[:, 0]))
 
         # Three-tier classification
         if raw_score < self.threshold_low:
@@ -239,7 +298,8 @@ class ImageGuardClassifier:
         except Exception:
             display_image = pil_image
 
-        tensor, _ = self.preprocess_image(display_image)
+        tensor, metadata = self.preprocess_image(display_image)
+        face_roi = metadata.get("face_roi")
 
         try:
             # Locate the MobileNetV2 base and its last convolutional layer
@@ -293,7 +353,17 @@ class ImageGuardClassifier:
             colored_map = np.stack([r, g, b], axis=-1)
             colored_uint8 = np.uint8(255 * colored_map)
 
-            # Resize heatmap to match EXIF-corrected image dimensions
+            # Place heatmap onto full-resolution black canvas matching display_image
+            # so screen-blend overlays in GradCamViewer align pixel-for-pixel with face_roi
+            if face_roi is not None:
+                x1, y1, x2, y2 = face_roi
+                roi_heatmap = Image.fromarray(colored_uint8).resize(
+                    (max(1, x2 - x1), max(1, y2 - y1)), Image.Resampling.BILINEAR
+                )
+                canvas = Image.new("RGB", (display_image.width, display_image.height), (0, 0, 0))
+                canvas.paste(roi_heatmap, (x1, y1))
+                return np.array(canvas)
+
             heatmap_img = Image.fromarray(colored_uint8).resize(
                 (display_image.width, display_image.height), Image.Resampling.BILINEAR
             )
