@@ -41,10 +41,29 @@ except ImportError:
     cv2 = None
 
 
-# ─── Default Thresholds (refined on validation set in Phase 5) ─────────────
-DEFAULT_THRESHOLD_LOW = 0.35   # Below this => REAL
-DEFAULT_THRESHOLD_HIGH = 0.65  # Above this => FAKE
-# Scores in [0.35, 0.65] => UNCERTAIN
+# ─── Default Thresholds & Calibration (Phase 5, fitted on v2 val) ─────────
+DEFAULT_THRESHOLD_LOW = 0.35   # Below this => NO SUPPORTED MANIPULATION DETECTED
+DEFAULT_THRESHOLD_HIGH = 0.65  # Above this => FACE-SWAP INDICATORS DETECTED
+DEFAULT_TEMPERATURE = 1.2861   # Temperature scaling on pre-sigmoid logits (T > 1 softens overconfidence)
+DEFAULT_MODEL_VERSION = "v2_exp_c"
+# Scores in [0.35, 0.65] => INCONCLUSIVE
+
+DISPLAY_LABELS = {
+    "REAL": "NO SUPPORTED MANIPULATION DETECTED",
+    "FAKE": "FACE-SWAP INDICATORS DETECTED",
+    "UNCERTAIN": "INCONCLUSIVE",
+}
+
+
+def _apply_temperature_scaling(raw_prob: float, temperature: float) -> float:
+    """Applies temperature scaling to a sigmoid probability in logit space."""
+    eps = 1e-6
+    p = float(np.clip(raw_prob, eps, 1.0 - eps))
+    if temperature <= 0 or abs(temperature - 1.0) < 1e-6:
+        return p
+    logit = float(np.log(p / (1.0 - p)))
+    scaled = logit / temperature
+    return float(1.0 / (1.0 + np.exp(-scaled)))
 
 
 class ModelUnavailableError(Exception):
@@ -65,6 +84,8 @@ class ImageGuardClassifier:
         self.model_mtime: Optional[float] = None
         self.threshold_low = DEFAULT_THRESHOLD_LOW
         self.threshold_high = DEFAULT_THRESHOLD_HIGH
+        self.temperature = DEFAULT_TEMPERATURE
+        self.model_version = DEFAULT_MODEL_VERSION
         self.target_size = (224, 224)
         self._face_cascade = self._init_face_cascade()
         
@@ -82,16 +103,13 @@ class ImageGuardClassifier:
         cascade = cv2.CascadeClassifier(str(cascade_path))
         return None if cascade.empty() else cascade
 
-    def _detect_face_roi(self, pil_rgb: Image.Image, margin: float = 0.35) -> Optional[Tuple[int, int, int, int]]:
-        """Detects the largest face and returns a padded square crop box (x1, y1, x2, y2)
-        matching MTCNN-style framing. Returns None if no face is found or the image is already
-        tightly cropped to the face (>=75% area).
-        """
+    def _detect_face_roi(self, pil_rgb: Image.Image, margin: float = 0.35) -> Tuple[Optional[Tuple[int, int, int, int]], int]:
+        """Detects faces and returns (padded_square_crop_or_None, total_face_count)."""
         if self._face_cascade is None:
-            return None
+            return None, 0
         w_img, h_img = pil_rgb.size
         if w_img < 64 or h_img < 64:
-            return None
+            return None, 0
 
         gray = cv2.cvtColor(np.array(pil_rgb), cv2.COLOR_RGB2GRAY)
         gray = cv2.equalizeHist(gray)
@@ -102,8 +120,9 @@ class ImageGuardClassifier:
             minNeighbors=5,
             minSize=(min_side, min_side),
         )
-        if len(faces) == 0:
-            return None
+        face_count = int(len(faces))
+        if face_count == 0:
+            return None, 0
 
         # Pick largest detected face bounding box
         x, y, w, h = max(faces, key=lambda b: int(b[2]) * int(b[3]))
@@ -119,8 +138,8 @@ class ImageGuardClassifier:
 
         crop_area = (x2 - x1) * (y2 - y1)
         if crop_area >= 0.75 * (w_img * h_img):
-            return None
-        return (int(x1), int(y1), int(x2), int(y2))
+            return None, face_count
+        return (int(x1), int(y1), int(x2), int(y2)), face_count
 
     @staticmethod
     def _default_model_path() -> Path:
@@ -140,6 +159,10 @@ class ImageGuardClassifier:
                     if "thresholds" in cfg:
                         self.threshold_low = cfg["thresholds"].get("low", DEFAULT_THRESHOLD_LOW)
                         self.threshold_high = cfg["thresholds"].get("high", DEFAULT_THRESHOLD_HIGH)
+                    if "calibration" in cfg:
+                        self.temperature = float(cfg["calibration"].get("temperature", DEFAULT_TEMPERATURE))
+                    if "model_version" in cfg:
+                        self.model_version = str(cfg["model_version"])
             except Exception as e:
                 print(f"[!] Warning: Could not read model config: {e}. Using defaults.")
 
@@ -199,22 +222,30 @@ class ImageGuardClassifier:
             "mode": orig_mode,
             "has_exif": has_exif,
             "face_roi": None,
+            "face_count": 0,
+            "blur_score": None,
         }
 
         # 2. Convert to RGB
         if pil_image.mode != "RGB":
             pil_image = pil_image.convert("RGB")
 
+        # Measure image sharpness (Laplacian variance) for low-quality check
+        if cv2 is not None:
+            gray_q = cv2.cvtColor(np.array(pil_image), cv2.COLOR_RGB2GRAY)
+            metadata["blur_score"] = round(float(cv2.Laplacian(gray_q, cv2.CV_64F).var()), 2)
+
         # 3. Detect & crop padded face ROI when image is wider/full-body than training crops
-        roi = self._detect_face_roi(pil_image)
+        roi, face_count = self._detect_face_roi(pil_image)
+        metadata["face_count"] = face_count
         if roi is not None:
             metadata["face_roi"] = list(roi)
             target_img = pil_image.crop(roi)
         else:
             target_img = pil_image
 
-        # 4. Resize to MobileNetV2 input dimensions
-        resized = target_img.resize(self.target_size, Image.Resampling.LANCZOS)
+        # 4. Resize to MobileNetV2 input dimensions (canonical bilinear matches v2 training/eval)
+        resized = target_img.resize(self.target_size, Image.Resampling.BILINEAR)
 
         # 5. Convert to float numpy array [0, 255]
         img_array = np.array(resized, dtype=np.float32)
@@ -249,32 +280,64 @@ class ImageGuardClassifier:
         tta_batch = np.concatenate([tensor, flipped_tensor], axis=0)
         raw_preds = self.model.predict(tta_batch, verbose=0)
         raw_score = float(np.mean(raw_preds[:, 0]))
+        calibrated_score = _apply_temperature_scaling(raw_score, self.temperature)
 
-        # Three-tier classification
-        if raw_score < self.threshold_low:
+        # Three-tier classification on calibrated probability (honest confidence = max(p, 1-p))
+        if calibrated_score < self.threshold_low:
             prediction = "REAL"
-            prediction_label = "GENUINE PHOTO"
-            confidence = round(1.0 - raw_score, 4)
-        elif raw_score > self.threshold_high:
+            prediction_label = DISPLAY_LABELS["REAL"]
+            confidence = round(1.0 - calibrated_score, 4)
+        elif calibrated_score > self.threshold_high:
             prediction = "FAKE"
-            prediction_label = "FACE-SWAPPED PHOTO"
-            confidence = round(raw_score, 4)
+            prediction_label = DISPLAY_LABELS["FAKE"]
+            confidence = round(calibrated_score, 4)
         else:
             prediction = "UNCERTAIN"
-            prediction_label = "UNCERTAIN"
-            # Distance from certainty: 1.0 when exactly at 0.5 (most ambiguous)
-            confidence = round(1.0 - 2.0 * abs(raw_score - 0.5), 4)
+            prediction_label = DISPLAY_LABELS["UNCERTAIN"]
+            # Honest max-class probability (e.g. 0.50 => 50%, NOT 100%)
+            confidence = round(max(calibrated_score, 1.0 - calibrated_score), 4)
+
+        # Input eligibility / reliability assessment
+        w_img, h_img = metadata["dimensions"]
+        face_count = metadata.get("face_count", 0)
+        blur_score = metadata.get("blur_score")
+        if min(w_img, h_img) < 96 or (blur_score is not None and blur_score < 15.0):
+            reliability_status = "LOW_QUALITY"
+            reliability_reason = "Image resolution or sharpness is too low for reliable face-swap analysis."
+        elif face_count == 0 and min(w_img, h_img) > 350:
+            reliability_status = "OUT_OF_SCOPE"
+            reliability_reason = (
+                "No clear frontal face detected in this image. A missing face is NOT evidence of authenticity."
+            )
+        elif face_count >= 2:
+            reliability_status = "OUT_OF_SCOPE"
+            reliability_reason = (
+                f"Multiple faces ({face_count}) detected. Only the largest face crop was analyzed; results may be ambiguous."
+            )
+        elif prediction == "UNCERTAIN":
+            reliability_status = "UNCERTAIN"
+            reliability_reason = "Calibrated score falls inside the inconclusive band [0.35, 0.65]."
+        else:
+            reliability_status = "SUPPORTED"
+            reliability_reason = "Single face analyzed within face-swap detector scope. Estimate only, not proof."
 
         return {
             "prediction": prediction,
             "prediction_label": prediction_label,
             "confidence": confidence,
             "raw_score": round(raw_score, 4),
+            "calibrated_score": round(calibrated_score, 4),
+            "model_version": self.model_version,
+            "temperature": self.temperature,
+            "reliability_status": reliability_status,
+            "reliability_reason": reliability_reason,
+            "face_count": face_count,
             "metadata": metadata,
             "scope_disclaimer": (
-                "The model detects facial manipulation patterns learned from genuine and face-swapped "
-                "training images. It is a probabilistic estimate, not definitive proof of authenticity. "
-                "It analyzes still facial photographs for face-swap tampering, not full-motion video streams."
+                "This detector estimates facial face-swap patterns learned from training data. "
+                "It is NOT definitive proof of authenticity. 'NO SUPPORTED MANIPULATION DETECTED' "
+                "does not verify an image is genuine. Fully AI-generated image detection and general "
+                "photo tampering (splicing/copy-move/inpainting) are unsupported (Future Work)."
             ),
         }
 
@@ -314,7 +377,7 @@ class ImageGuardClassifier:
 
             last_conv_name = "out_relu"  # MobileNetV2 terminal activation layer
             grad_model = tf.keras.models.Model(
-                inputs=[base_model.input],
+                inputs=base_model.input,
                 outputs=[base_model.get_layer(last_conv_name).output, base_model.output]
             )
 

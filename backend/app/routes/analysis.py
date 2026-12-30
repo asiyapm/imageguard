@@ -99,6 +99,12 @@ def predict_image():
     response_data = record.to_dict()
     response_data["prediction_label"] = pred_result.get("prediction_label")
     response_data["scope_disclaimer"] = pred_result.get("scope_disclaimer")
+    response_data["calibrated_score"] = pred_result.get("calibrated_score")
+    response_data["model_version"] = pred_result.get("model_version")
+    response_data["temperature"] = pred_result.get("temperature")
+    response_data["reliability_status"] = pred_result.get("reliability_status")
+    response_data["reliability_reason"] = pred_result.get("reliability_reason")
+    response_data["face_count"] = pred_result.get("face_count")
 
     return success_response(
         data=response_data,

@@ -56,9 +56,9 @@ export const DashboardPage = () => {
   }
 
   const chartData = [
-    { name: "Genuine Photo", value: data?.real_count || 0, color: "#00e676" },
-    { name: "Face-Swapped Photo", value: data?.fake_count || 0, color: "#ff1744" },
-    { name: "Uncertain", value: data?.uncertain_count || 0, color: "#ffab00" },
+    { name: "No Manipulation Detected", value: data?.real_count || 0, color: "#00e676" },
+    { name: "Face-Swap Indicators", value: data?.fake_count || 0, color: "#ff1744" },
+    { name: "Inconclusive", value: data?.uncertain_count || 0, color: "#ffab00" },
   ];
 
   const hasData = (data?.total_analyses || 0) > 0;
@@ -118,7 +118,7 @@ export const DashboardPage = () => {
                   {data?.real_count || 0}
                 </Typography>
                 <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                  Genuine Photos
+                  No Manipulation Detected
                 </Typography>
               </Box>
             </CardContent>
@@ -134,7 +134,7 @@ export const DashboardPage = () => {
                   {data?.fake_count || 0}
                 </Typography>
                 <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                  Face-Swapped Photos
+                  Face-Swap Indicators
                 </Typography>
               </Box>
             </CardContent>
@@ -150,7 +150,7 @@ export const DashboardPage = () => {
                   {data?.uncertain_count || 0}
                 </Typography>
                 <Typography variant="caption" sx={{ color: "text.secondary" }}>
-                  Uncertain Ambiguous
+                  Inconclusive
                 </Typography>
               </Box>
             </CardContent>

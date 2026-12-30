@@ -191,9 +191,20 @@ export const UploadPage = () => {
               </Typography>
 
               {/* Confidence Badge */}
-              <Box sx={{ mb: 3 }}>
+              <Box sx={{ mb: 2 }}>
                 <ConfidenceBadge prediction={result.prediction} confidence={result.confidence} />
               </Box>
+
+              {/* Reliability / Eligibility Notice */}
+              {result.reliability_status && result.reliability_status !== "SUPPORTED" && (
+                <Alert
+                  severity={result.reliability_status === "UNCERTAIN" ? "warning" : "info"}
+                  sx={{ mb: 2 }}
+                >
+                  <strong>{result.reliability_status.replace(/_/g, " ")}:</strong>{" "}
+                  {result.reliability_reason}
+                </Alert>
+              )}
 
               {/* Metadata Table */}
               <TableContainer sx={{ mb: 3, bgcolor: "rgba(255,255,255,0.02)", borderRadius: 1 }}>
@@ -213,6 +224,24 @@ export const UploadPage = () => {
                       <TableCell sx={{ color: "text.secondary", fontWeight: 600 }}>Color Mode</TableCell>
                       <TableCell>{result.metadata?.mode}</TableCell>
                     </TableRow>
+                    {result.model_version && (
+                      <TableRow>
+                        <TableCell sx={{ color: "text.secondary", fontWeight: 600 }}>Model Version</TableCell>
+                        <TableCell>
+                          {result.model_version}
+                          {result.temperature ? ` (temp T=${result.temperature})` : ""}
+                        </TableCell>
+                      </TableRow>
+                    )}
+                    {result.reliability_status && (
+                      <TableRow>
+                        <TableCell sx={{ color: "text.secondary", fontWeight: 600 }}>Reliability Status</TableCell>
+                        <TableCell>
+                          {result.reliability_status.replace(/_/g, " ")}
+                          {typeof result.face_count === "number" ? ` • Faces detected: ${result.face_count}` : ""}
+                        </TableCell>
+                      </TableRow>
+                    )}
                     <TableRow>
                       <TableCell sx={{ color: "text.secondary", fontWeight: 600 }}>Inference Duration</TableCell>
                       <TableCell>{result.processing_time_ms} ms</TableCell>

@@ -5,12 +5,21 @@ import CancelOutlinedIcon from "@mui/icons-material/CancelOutlined";
 import HelpOutlineIcon from "@mui/icons-material/HelpOutline";
 
 export const ConfidenceBadge = ({ prediction, confidence }) => {
-  const isReal = prediction === "REAL" || prediction === "GENUINE PHOTO";
-  const isFake = prediction === "FAKE" || prediction === "FACE-SWAPPED PHOTO";
-  const isUncertain = prediction === "UNCERTAIN";
+  const isReal =
+    prediction === "REAL" ||
+    prediction === "GENUINE PHOTO" ||
+    prediction === "NO SUPPORTED MANIPULATION DETECTED";
+  const isFake =
+    prediction === "FAKE" ||
+    prediction === "FACE-SWAPPED PHOTO" ||
+    prediction === "FACE-SWAP INDICATORS DETECTED";
 
   const color = isReal ? "success" : isFake ? "error" : "warning";
-  const label = isReal ? "GENUINE PHOTO" : isFake ? "FACE-SWAPPED PHOTO" : "UNCERTAIN";
+  const label = isReal
+    ? "NO SUPPORTED MANIPULATION DETECTED"
+    : isFake
+    ? "FACE-SWAP INDICATORS DETECTED"
+    : "INCONCLUSIVE";
   const icon = isReal ? (
     <CheckCircleOutlineIcon />
   ) : isFake ? (
@@ -30,8 +39,8 @@ export const ConfidenceBadge = ({ prediction, confidence }) => {
         variant="filled"
         sx={{
           fontWeight: 700,
-          fontSize: 13,
-          letterSpacing: "0.05em",
+          fontSize: 12,
+          letterSpacing: "0.04em",
           px: 1,
           py: 2.2,
           boxShadow: isFake
@@ -44,7 +53,7 @@ export const ConfidenceBadge = ({ prediction, confidence }) => {
       <Box sx={{ width: "100%" }}>
         <Box sx={{ display: "flex", justifyContent: "space-between", mb: 0.5 }}>
           <Typography variant="caption" sx={{ color: "text.secondary" }}>
-            Confidence
+            Calibrated Score
           </Typography>
           <Typography variant="caption" sx={{ fontWeight: 700, color: `${color}.main` }}>
             {percentage}%

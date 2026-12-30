@@ -19,9 +19,9 @@ export const ScopeDisclaimer = ({ sx = {} }) => {
         SYSTEM SCOPE & METHODOLOGY NOTICE
       </AlertTitle>
       <Typography variant="body2" sx={{ color: "text.secondary", fontSize: 13, lineHeight: 1.5 }}>
-        The model detects facial manipulation patterns learned from genuine and face-swapped training images. It is a
-        probabilistic estimate, not definitive proof of authenticity. It analyzes still facial photographs for face-swap
-        tampering, not full-motion video streams.
+        This model estimates face-swap patterns learned from training data. It is NOT definitive proof of authenticity:
+        &ldquo;NO SUPPORTED MANIPULATION DETECTED&rdquo; does not confirm an image is genuine. Fully AI-generated image
+        detection and general photo tampering (splicing, copy-move, inpainting) are currently unsupported (Future Work).
       </Typography>
     </Alert>
   );

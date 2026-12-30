@@ -50,6 +50,7 @@ class AnalysisHistory(db.Model):
             "prediction": self.prediction,
             "confidence": round(self.confidence, 4),
             "filename_display": self.filename_display,
+            "filename_stored": self.filename_stored,
             "metadata": {
                 "format": self.image_format,
                 "dimensions": [self.image_width, self.image_height],

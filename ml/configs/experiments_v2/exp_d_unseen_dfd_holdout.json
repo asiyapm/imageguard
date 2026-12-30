@@ -1,0 +1,50 @@
+{
+  "experiment_id": "exp_d_unseen_dfd_holdout",
+  "description": "Unseen manipulation-method evaluation: holds out 100% of Google DFD clips from train and val, evaluates zero-shot recall on unseen_method_test.",
+  "manifest": "ml/data/manifests/v2/manifest_v2_all.csv",
+  "split_column": "v2_split_exp_d_no_dfd",
+  "holdout_eval_value": "unseen_method_test",
+  "seed": 42,
+  "architecture": {
+    "backbone": "MobileNetV2",
+    "weights": "imagenet",
+    "input_shape": [224, 224, 3],
+    "pooling": "GlobalAveragePooling2D",
+    "dropout_rate": 0.4,
+    "output_activation": "sigmoid"
+  },
+  "training": {
+    "batch_size": 32,
+    "stage1_epochs": 5,
+    "stage1_lr": 0.001,
+    "stage2_epochs": 12,
+    "stage2_unfreeze_top_layers": 65,
+    "stage2_freeze_batchnorm": true,
+    "stage2_lr": 0.00003,
+    "early_stopping_patience": 4,
+    "reduce_lr_patience": 2,
+    "reduce_lr_factor": 0.3,
+    "min_lr": 0.000001,
+    "use_source_balanced_weights": true
+  },
+  "preprocessing": {
+    "resize_interpolation": "bilinear",
+    "normalization": "mobilenet_v2"
+  },
+  "augmentation": {
+    "enabled": true,
+    "horizontal_flip": true,
+    "jpeg_prob": 0.50,
+    "jpeg_quality_min": 30,
+    "jpeg_quality_max": 95,
+    "blur_prob": 0.25,
+    "blur_radius_max": 1.2,
+    "brightness_delta": 0.15,
+    "contrast_delta": 0.15,
+    "saturation_delta": 0.15,
+    "scale_crop_prob": 0.30,
+    "scale_crop_min": 0.85
+  },
+  "output_artifact": "ml/saved_models/candidates/imageguard_v2_exp_d.keras",
+  "status": "planned_not_started"
+}

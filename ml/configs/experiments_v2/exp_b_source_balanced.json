@@ -1,0 +1,39 @@
+{
+  "experiment_id": "exp_b_source_balanced",
+  "description": "Experiment A + source-balanced sample weighting (25% per source x class cell on train split; zero duplication on val/test).",
+  "manifest": "ml/data/manifests/v2/manifest_v2_splits.csv",
+  "split_column": "v2_split",
+  "weight_column": "sample_weight_balanced",
+  "seed": 42,
+  "architecture": {
+    "backbone": "MobileNetV2",
+    "weights": "imagenet",
+    "input_shape": [224, 224, 3],
+    "pooling": "GlobalAveragePooling2D",
+    "dropout_rate": 0.4,
+    "output_activation": "sigmoid"
+  },
+  "training": {
+    "batch_size": 32,
+    "stage1_epochs": 5,
+    "stage1_lr": 0.001,
+    "stage2_epochs": 12,
+    "stage2_unfreeze_top_layers": 65,
+    "stage2_freeze_batchnorm": true,
+    "stage2_lr": 0.00003,
+    "early_stopping_patience": 4,
+    "reduce_lr_patience": 2,
+    "reduce_lr_factor": 0.3,
+    "min_lr": 0.000001,
+    "use_source_balanced_weights": true
+  },
+  "preprocessing": {
+    "resize_interpolation": "bilinear",
+    "normalization": "mobilenet_v2"
+  },
+  "augmentation": {
+    "enabled": false
+  },
+  "output_artifact": "ml/saved_models/candidates/imageguard_v2_exp_b.keras",
+  "status": "planned_not_started"
+}

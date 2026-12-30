@@ -1,9 +1,11 @@
 {
+  "model_version": "v2_exp_c",
+  "model_sha256": "4247A4348B2D07D5CE0724D98633B02D8AF4B9644443251FDAD153546DBCB551",
+  "legacy_backup": "ml/saved_models/backups/imageguard_model_v1_legacy.keras",
   "task": "face_swap_detection",
   "img_height": 224,
   "img_width": 224,
   "batch_size": 32,
-  "validation_split": 0.2,
   "seed": 42,
   "class_names": [
     "REAL",
@@ -14,16 +16,16 @@
     "FAKE": 1
   },
   "display_labels": {
-    "REAL": "GENUINE PHOTO",
-    "FAKE": "FACE-SWAPPED PHOTO",
-    "UNCERTAIN": "UNCERTAIN"
+    "REAL": "NO SUPPORTED MANIPULATION DETECTED",
+    "FAKE": "FACE-SWAP INDICATORS DETECTED",
+    "UNCERTAIN": "INCONCLUSIVE"
   },
   "preprocessing": "mobilenet_v2",
-  "augmentation": {
-    "horizontal_flip": true,
-    "rotation": 0.05,
-    "zoom": 0.1,
-    "contrast": 0.1
+  "resize_interpolation": "bilinear",
+  "calibration": {
+    "method": "temperature_scaling",
+    "temperature": 1.2861,
+    "fitted_on": "v2_val_stratified_n1000"
   },
   "architecture": {
     "base_model": "MobileNetV2",
@@ -36,5 +38,10 @@
   "thresholds": {
     "low": 0.35,
     "high": 0.65
-  }
+  },
+  "unsupported_scope_future_work": [
+    "fully_ai_generated_images",
+    "conventional_editing_splicing_copymove",
+    "full_motion_video_streams"
+  ]
 }

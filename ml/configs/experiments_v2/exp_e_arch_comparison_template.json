@@ -1,0 +1,11 @@
+{
+  "experiment_id": "exp_e_arch_comparison_template",
+  "description": "Conditional experiment: run ONLY if MobileNetV2 (Exp C/D) remains insufficient. Compare EfficientNetB0 or Xception under identical v2 split, weighting, and augmentation.",
+  "manifest": "ml/data/manifests/v2/manifest_v2_splits.csv",
+  "split_column": "v2_split",
+  "weight_column": "sample_weight_balanced",
+  "seed": 42,
+  "candidate_backbones": ["EfficientNetB0", "Xception", "ConvNeXtTiny"],
+  "note": "Must match backbone-specific preprocess_input, TF 2.21 compatibility, Kaggle T4 GPU runtime, CPU latency budget (<3s/image), and model size.",
+  "status": "conditional_not_started"
+}

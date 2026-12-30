@@ -37,10 +37,10 @@ describe("Frontend Core Components", () => {
     renderWithProviders(<ScopeDisclaimer />);
     expect(screen.getByText(/SYSTEM SCOPE & METHODOLOGY NOTICE/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/facial manipulation patterns learned from genuine and face-swapped training images/i)
+      screen.getByText(/face-swap patterns learned from training data/i)
     ).toBeInTheDocument();
     expect(
-      screen.getByText(/analyzes still facial photographs for face-swap tampering/i)
+      screen.getByText(/unsupported \(Future Work\)/i)
     ).toBeInTheDocument();
   });
 
@@ -50,7 +50,7 @@ describe("Frontend Core Components", () => {
         <ConfidenceBadge prediction="REAL" confidence={0.92} />
       </ThemeProvider>
     );
-    expect(screen.getByText(/GENUINE PHOTO/i)).toBeInTheDocument();
+    expect(screen.getByText(/NO SUPPORTED MANIPULATION DETECTED/i)).toBeInTheDocument();
     expect(screen.getByText(/92%/i)).toBeInTheDocument();
 
     rerender(
@@ -58,7 +58,7 @@ describe("Frontend Core Components", () => {
         <ConfidenceBadge prediction="FAKE" confidence={0.88} />
       </ThemeProvider>
     );
-    expect(screen.getByText(/FACE-SWAPPED PHOTO/i)).toBeInTheDocument();
+    expect(screen.getByText(/FACE-SWAP INDICATORS DETECTED/i)).toBeInTheDocument();
     expect(screen.getByText(/88%/i)).toBeInTheDocument();
 
     rerender(
@@ -66,7 +66,7 @@ describe("Frontend Core Components", () => {
         <ConfidenceBadge prediction="UNCERTAIN" confidence={0.50} />
       </ThemeProvider>
     );
-    expect(screen.getByText(/UNCERTAIN/i)).toBeInTheDocument();
+    expect(screen.getByText(/INCONCLUSIVE/i)).toBeInTheDocument();
     expect(screen.getByText(/50%/i)).toBeInTheDocument();
   });
 

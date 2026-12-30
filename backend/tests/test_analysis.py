@@ -236,7 +236,9 @@ def test_get_history_detail_owner_and_forbidden(authenticated_client, second_cli
     # Owner access -> 200
     r_owner = authenticated_client.get(f"/api/analysis/history/{record_id}")
     assert r_owner.status_code == 200
-    assert r_owner.get_json()["data"]["filename_display"] == "test_detail.jpg"
+    detail = r_owner.get_json()["data"]
+    assert detail["filename_display"] == "test_detail.jpg"
+    assert detail["filename_stored"] == "uuid_detail.jpg"
 
     # Non-owner access -> 403
     r_other = second_client.get(f"/api/analysis/history/{record_id}")
@@ -343,8 +345,11 @@ def test_predict_genuine_and_faceswap_real_samples(authenticated_client):
     assert r_real.status_code == 200
     d_real = r_real.get_json()["data"]
     assert d_real["prediction"] in ["REAL", "FAKE", "UNCERTAIN"]
-    assert d_real["prediction_label"] in ["GENUINE PHOTO", "FACE-SWAPPED PHOTO", "UNCERTAIN"]
-    assert "face-swap tampering" in d_real["scope_disclaimer"].lower()
+    assert d_real["prediction_label"] in ["NO SUPPORTED MANIPULATION DETECTED", "FACE-SWAP INDICATORS DETECTED", "INCONCLUSIVE"]
+    assert "face-swap" in d_real["scope_disclaimer"].lower()
+    assert "future work" in d_real["scope_disclaimer"].lower()
+    assert d_real["model_version"] == "v2_exp_c"
+    assert d_real["reliability_status"] in ["SUPPORTED", "UNCERTAIN", "LOW_QUALITY", "OUT_OF_SCOPE"]
     assert d_real["gradcam_path"] is not None
 
     # Verify Grad-CAM image is accessible and non-empty
@@ -362,7 +367,7 @@ def test_predict_genuine_and_faceswap_real_samples(authenticated_client):
     assert r_fake.status_code == 200
     d_fake = r_fake.get_json()["data"]
     assert d_fake["prediction"] in ["REAL", "FAKE", "UNCERTAIN"]
-    assert d_fake["prediction_label"] in ["GENUINE PHOTO", "FACE-SWAPPED PHOTO", "UNCERTAIN"]
+    assert d_fake["prediction_label"] in ["NO SUPPORTED MANIPULATION DETECTED", "FACE-SWAP INDICATORS DETECTED", "INCONCLUSIVE"]
     assert 0.0 <= d_fake["confidence"] <= 1.0
 
 
@@ -387,5 +392,5 @@ def test_predict_unclear_noise_image(authenticated_client):
     assert r.status_code == 200
     d = r.get_json()["data"]
     assert d["prediction"] in ["REAL", "FAKE", "UNCERTAIN"]
-    assert d["prediction_label"] in ["GENUINE PHOTO", "FACE-SWAPPED PHOTO", "UNCERTAIN"]
+    assert d["prediction_label"] in ["NO SUPPORTED MANIPULATION DETECTED", "FACE-SWAP INDICATORS DETECTED", "INCONCLUSIVE"]
     assert 0.0 <= d["confidence"] <= 1.0

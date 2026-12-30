@@ -1,0 +1,83 @@
+{
+  "manifest_sha256": {
+    "manifest_v2_all.csv": "0CF07B2E2DF30E7F03E5D5D1A465B7F1DE46298F63473BCC1634ADF337039CAA",
+    "manifest_v2_splits.csv": "77096A94DCA2CBDE825ABD0303AC60E3DDE65D145328B6D94D4FFCB2485B663B"
+  },
+  "experiments": [
+    {
+      "experiment_id": "exp_a_clean_split",
+      "train": 23332,
+      "val": 4449,
+      "test": 4694,
+      "holdout": 0,
+      "weights": {},
+      "aug_enabled": false
+    },
+    {
+      "experiment_id": "exp_b_source_balanced",
+      "train": 23332,
+      "val": 4449,
+      "test": 4694,
+      "holdout": 0,
+      "weights": {
+        "celeb_0": 1.1155,
+        "celeb_1": 0.7002,
+        "ffpp_0": 0.9718,
+        "ffpp_1": 1.5472
+      },
+      "aug_enabled": false
+    },
+    {
+      "experiment_id": "exp_c_robust_aug",
+      "train": 23332,
+      "val": 4449,
+      "test": 4694,
+      "holdout": 0,
+      "weights": {
+        "celeb_0": 1.1155,
+        "celeb_1": 0.7002,
+        "ffpp_0": 0.9718,
+        "ffpp_1": 1.5472
+      },
+      "aug_enabled": true
+    },
+    {
+      "experiment_id": "exp_d_unseen_dfd_holdout",
+      "train": 21656,
+      "val": 4323,
+      "test": 4496,
+      "holdout": 2000,
+      "weights": {
+        "celeb_0": 1.0354,
+        "celeb_1": 0.6499,
+        "ffpp_0": 0.902,
+        "ffpp_1": 2.5855
+      },
+      "aug_enabled": true
+    }
+  ],
+  "stage1_layer_audit": {
+    "base_total_layers": 154,
+    "base_trainable_layers": 0,
+    "bn_total_layers": 52,
+    "bn_trainable_layers": 0,
+    "trainable_params": 1281,
+    "non_trainable_params": 2257984
+  },
+  "stage2_layer_audit": {
+    "base_total_layers": 154,
+    "base_trainable_layers": 43,
+    "bn_total_layers": 52,
+    "bn_trainable_layers": 0,
+    "trainable_params": 1961089,
+    "non_trainable_params": 298176
+  },
+  "cpu_smoke_estimates": {
+    "train_batches_per_epoch": 730,
+    "val_batches_per_epoch": 140,
+    "est_stage1_epoch_min_cpu": 36.6,
+    "est_stage2_epoch_min_cpu": 40.3,
+    "est_full_17ep_run_hours_cpu": 11.1,
+    "est_4_runs_exp_a_to_d_hours_cpu": 44.4
+  }
+}
